@@ -146,15 +146,15 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         tls = context.wrap_socket(raw, server_hostname="127.0.0.1")
         try:
             request = (
-                "GET /v1/executions/not-found HTTP/1.1\\r\\n"
-                "Host: 127.0.0.1\\r\\n"
-                f"Authorization: Bearer {TOKEN}\\r\\n"
-                f"Authorization: Bearer {TOKEN}\\r\\n"
-                "Connection: close\\r\\n\\r\\n"
+                "GET /v1/executions/not-found HTTP/1.1\r\n"
+                "Host: 127.0.0.1\r\n"
+                f"Authorization: Bearer {TOKEN}\r\n"
+                f"Authorization: Bearer {TOKEN}\r\n"
+                "Connection: close\r\n\r\n"
             )
             tls.sendall(request.encode())
             response = tls.recv(4096)
-            self.assertIn(b"401", response.split(b"\\r\\n", 1)[0])
+            self.assertIn(b"401", response.split(b"\r\n", 1)[0])
         finally:
             tls.close()
 
@@ -162,7 +162,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         raw = socket.create_connection(("127.0.0.1", self.port), timeout=3)
         raw.settimeout(3)
         try:
-            raw.sendall(b"GET /v1/executions/not-found HTTP/1.1\\r\\nHost: 127.0.0.1\\r\\n\\r\\n")
+            raw.sendall(b"GET /v1/executions/not-found HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n")
             response = raw.recv(4096)
             self.assertEqual(response, b"")
         except (ConnectionResetError, OSError):
@@ -248,8 +248,8 @@ class LiveHttpsVerificationTests(unittest.TestCase):
             tls = context.wrap_socket(raw, server_hostname="127.0.0.1")
             tls.settimeout(2)
             tls.sendall(
-                b"GET /v1/executions/not-found HTTP/1.1\\r\\n"
-                b"Host: 127.0.0.1\\r\\n"
+                b"GET /v1/executions/not-found HTTP/1.1\r\n"
+                b"Host: 127.0.0.1\r\n"
                 b"X-Trickle: "
             )
             started = time.monotonic()
