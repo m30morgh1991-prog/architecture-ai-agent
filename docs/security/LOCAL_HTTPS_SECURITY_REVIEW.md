@@ -72,3 +72,6 @@ Exact scanned code-bearing head: c2ec1dff5534134a3508e367ade1b95ea121e71e.
 
 Residual: CodeQL SARIF findings still require review in GitHub's code-scanning view; the run success alone is not a clean-scan attestation. The 9 low Bandit items are recorded above and are not medium/high findings. No operational certificate/secret lifecycle, Windows/AutoCAD host, visual runtime, or remote-access test is implied by these scans.
 
+## Final exact-head refresh — 2026-12-04
+
+The evidence-only refresh commit f9e1af4af8fe21c4339c09a5b1aeda7d080e1ede also completed the required PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot successfully. The CodeQL Python workflow uploaded SARIF successfully; this record does not infer a zero-alert result from upload success. The separate GitHub Advanced Security CodeQL check on this PR completed successfully. No merge or owner acceptance is implied.
