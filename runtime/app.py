@@ -375,7 +375,12 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
         try:
             super().process_request(request, client_address)
         except BaseException:
-            self._request_slots.release()
+            try:
+                self.shutdown_request(request)
+            except OSError:
+                pass
+            finally:
+                self._request_slots.release()
             raise
 
     def process_request_thread(self, request, client_address):
@@ -388,16 +393,28 @@ class BoundedThreadingHTTPServer(ThreadingHTTPServer):
             args=(request,),
         )
         deadline.daemon = True
-        deadline.start()
+        deadline_started = False
         try:
+            # Timer startup can fail under resource pressure. Treat that exactly
+            # like a failed worker startup: close the accepted socket and release
+            # its bounded-concurrency slot rather than leaking either resource.
+            deadline.start()
+            deadline_started = True
             try:
                 request.do_handshake()
             except Exception:
                 self.shutdown_request(request)
                 return
             super().process_request_thread(request, client_address)
+        except BaseException:
+            try:
+                self.shutdown_request(request)
+            except OSError:
+                pass
+            raise
         finally:
-            deadline.cancel()
+            if deadline_started:
+                deadline.cancel()
             self._request_slots.release()
 
 def build_tls_context(cert_file, key_file):
