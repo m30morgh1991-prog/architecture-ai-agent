@@ -45,7 +45,7 @@ class ProjectWorkspaceAdapter:
         status: str = "WORKING",
         source_version_id: Optional[str] = None,
     ) -> ProjectVersion:
-        if status not in PROJECT_VERSION_STATES:
+        if not isinstance(status, str) or status not in PROJECT_VERSION_STATES:
             raise ValueError("PROJECT_VERSION_STATUS_INVALID")
         version = ProjectVersion(
             version_id=version_id,
