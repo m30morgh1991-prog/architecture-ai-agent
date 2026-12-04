@@ -38,6 +38,16 @@ class ProjectWorkspaceAdapterTests(unittest.TestCase):
         self.assertEqual(self.workspace.versions, [])
         self.assertIsNone(self.workspace.active_version_id)
 
+    def test_malformed_version_status_types_are_rejected_without_mutation(self):
+        for status in (None, [], {}, 1, True):
+            with self.subTest(status=status):
+                with self.assertRaisesRegex(ValueError, "PROJECT_VERSION_STATUS_INVALID"):
+                    self.adapter.attach_plan(
+                        self.workspace, self.plan, "V-MALFORMED", status=status
+                    )
+                self.assertEqual(self.workspace.versions, [])
+                self.assertIsNone(self.workspace.active_version_id)
+
     def test_change_request_is_project_context(self):
         request = ChangeRequest("FURNITURE", ["F01"], "Move sofa")
         self.adapter.record_change_request(self.workspace, request)
