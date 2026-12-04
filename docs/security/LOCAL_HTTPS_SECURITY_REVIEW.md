@@ -55,3 +55,20 @@ Any move beyond loopback/local-only scope, any runtime execution capability, or 
 - OWNER_ACCEPTED: the owner explicitly accepted the documented residual risk for this limited scope only.
 
 No aggregate security PASS may be claimed while a required item is NOT_RUN or BLOCKED.
+
+## Automated security scan evidence — 2026-12-04
+
+Exact scanned code-bearing head: c2ec1dff5534134a3508e367ade1b95ea121e71e.
+
+- CodeQL Python Analysis: SUCCESS; CodeQL CLI 2.27.6 and Python query pack 1.9.2 completed and SARIF results were uploaded. This records successful execution and upload; it does not assert zero findings. The code-scanning alert count was not separately retrieved in this review.
+- Bandit 1.9.4: SUCCESS at the medium/high severity gate; 0 medium and 0 high findings. The full low-severity report contains 9 low findings, all reviewed for triage:
+  - B404/B603 at runtime/cad_conversion/oda_file_converter.py:10 and :128: external ODA executable invocation. The command is an argument list with no shell=True, a configured executable, staged single-file input, and a bounded timeout. Treat executable-path configuration as trusted operator configuration; do not expose it to untrusted input.
+  - B110 at runtime/native_drawing_evidence.py:90 and runtime/real_visual_runtime.py:74: optional metadata/layout extraction failures are swallowed. These paths only remove optional evidence; they do not create PASS or authorize edits. Missing evidence remains unresolved/UNKNOWN. Consider structured diagnostic logging in a later observability task.
+  - B101 at runtime/test_runner.py:11, :12, :15, :16: smoke-test assertions can be removed under optimized Python. The CI invokes the runner without optimization; replacing these with explicit checks is a low-priority test-harness cleanup.
+  - B105 at runtime/workflow_guard.py:48: the literal "PASS" is an API/audit state label, not a credential; this is a false positive.
+- pip-audit 2.10.1: SUCCESS; no known vulnerabilities found in requirements.txt at scan time.
+- Exact-head required checks on this SHA: PR CI Gate SUCCESS, Runtime Tests SUCCESS, Mandatory Bug Hunt SUCCESS.
+- AgentShield pilot: SUCCESS, advisory-only and not a substitute for runtime scanning.
+
+Residual: CodeQL SARIF findings still require review in GitHub's code-scanning view; the run success alone is not a clean-scan attestation. The 9 low Bandit items are recorded above and are not medium/high findings. No operational certificate/secret lifecycle, Windows/AutoCAD host, visual runtime, or remote-access test is implied by these scans.
+
