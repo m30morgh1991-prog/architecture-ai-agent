@@ -108,6 +108,20 @@ class LiveHttpsVerificationTests(unittest.TestCase):
             "AUTHENTICATION_REQUIRED",
         )
 
+    def test_tls_connection_with_invalid_bearer_token_is_unauthorized(self):
+        context = ssl.create_default_context(cafile=self.cert_file)
+        request = urllib.request.Request(
+            f"https://127.0.0.1:{self.port}/v1/executions/not-found",
+            headers={"Authorization": "Bearer invalid-token"},
+        )
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            urllib.request.urlopen(request, context=context, timeout=5)
+        self.assertEqual(caught.exception.code, 401)
+        self.assertEqual(
+            json.loads(caught.exception.read().decode())["error"],
+            "AUTHENTICATION_REQUIRED",
+        )
+
 
     def _wait_for_worker_slots(self, expected, timeout=5):
         deadline = time.monotonic() + timeout
@@ -217,16 +231,14 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         try:
             self._wait_for_worker_slots(0)
             excess = socket.create_connection(("127.0.0.1", self.port), timeout=3)
-            excess.settimeout(3)
-            client_context = ssl.create_default_context(cafile=self.cert_file)
+            # The server must actively close an excess accepted connection.
+            # A timeout is not sufficient evidence of rejection.
+            excess.settimeout(1)
             try:
-                tls_excess = client_context.wrap_socket(excess, server_hostname="127.0.0.1")
-            except (ssl.SSLError, OSError, TimeoutError):
-                tls_excess = None
-            else:
-                tls_excess.close()
-                self.fail("connection beyond MAX_CONCURRENT_REQUESTS was accepted")
-            excess = None
+                response = excess.recv(1)
+            except (ConnectionResetError, ConnectionAbortedError):
+                response = b""
+            self.assertEqual(response, b"", "excess connection was not promptly closed")
             self.assertEqual(self.server._request_slots._value, 0)
         finally:
             if excess is not None:
