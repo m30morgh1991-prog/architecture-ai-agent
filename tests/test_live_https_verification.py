@@ -69,8 +69,21 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         if hasattr(cls, "temp_dir"):
             cls.temp_dir.cleanup()
 
+    def _client_context(self, trust_test_certificate=True):
+        # Make the minimum protocol explicit instead of relying on the
+        # platform-dependent default protocol floor.
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
+        context.verify_mode = ssl.CERT_REQUIRED
+        context.check_hostname = True
+        if trust_test_certificate:
+            context.load_verify_locations(cafile=self.cert_file)
+        else:
+            context.load_default_certs()
+        return context
+
     def test_trusted_client_verifies_certificate_and_hostname(self):
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/executions/not-found",
             headers={"Authorization": f"Bearer {TOKEN}"},
@@ -86,7 +99,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         )
 
     def test_untrusted_certificate_is_rejected_by_client(self):
-        context = ssl.create_default_context()
+        context = self._client_context(trust_test_certificate=False)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/executions/not-found",
             headers={"Authorization": f"Bearer {TOKEN}"},
@@ -96,7 +109,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         self.assertIsInstance(caught.exception.reason, ssl.SSLCertVerificationError)
 
     def test_tls_connection_without_bearer_token_is_unauthorized(self):
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/executions/not-found"
         )
@@ -109,7 +122,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         )
 
     def test_tls_connection_with_invalid_bearer_token_is_unauthorized(self):
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/executions/not-found",
             headers={"Authorization": "Bearer invalid-token"},
@@ -135,7 +148,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         )
 
     def _healthy_read_only_request(self, timeout=3):
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/executions/not-found",
             headers={"Authorization": f"Bearer {TOKEN}"},
@@ -147,7 +160,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
 
     def test_trusted_certificate_with_wrong_hostname_is_rejected(self):
         raw = socket.create_connection(("127.0.0.1", self.port), timeout=3)
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         try:
             with self.assertRaises(ssl.SSLCertVerificationError):
                 context.wrap_socket(raw, server_hostname="localhost")
@@ -156,7 +169,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
 
     def test_duplicate_authorization_headers_are_rejected_over_live_tls(self):
         raw = socket.create_connection(("127.0.0.1", self.port), timeout=3)
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         tls = context.wrap_socket(raw, server_hostname="127.0.0.1")
         try:
             request = (
@@ -185,7 +198,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
             raw.close()
 
     def test_live_post_remains_blocked(self):
-        context = ssl.create_default_context(cafile=self.cert_file)
+        context = self._client_context(trust_test_certificate=True)
         request = urllib.request.Request(
             f"https://127.0.0.1:{self.port}/v1/execute",
             data=b'{"untrusted":"payload"}',
@@ -256,7 +269,7 @@ class LiveHttpsVerificationTests(unittest.TestCase):
         runtime_app.REQUEST_DEADLINE_SECONDS = 4
         try:
             raw = socket.create_connection(("127.0.0.1", self.port), timeout=3)
-            context = ssl.create_default_context(cafile=self.cert_file)
+            context = self._client_context(trust_test_certificate=True)
             tls = context.wrap_socket(raw, server_hostname="127.0.0.1")
             tls.settimeout(2)
             tls.sendall(
