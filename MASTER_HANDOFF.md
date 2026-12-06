@@ -1,4 +1,35 @@
-## Live handoff — 2026-11-21 (verified main and active security gate)
+## Live handoff — 2026-12-06 (verified live repository state)
+
+### Source of truth
+- Repository: `m30morgh1991-prog/architecture-ai-agent`
+- Current `main` HEAD: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b` (PR #182 documentation-only merge).
+- Latest code-bearing `main`: `9cc514598e35b34d4760e27fe6320e21e985970b` (PR #179).
+- `PROJECT_STATE.md` and this handoff were inconsistent: the former pointed to PR #182 while this file still pointed to PR #181. This checkpoint corrects the durable record; the prior 2026-11-21 section is retained below as historical context.
+
+### P0 security — current state
+- Mainline remains insecure for deployment: the plaintext listener on `0.0.0.0:8000` remains in main. P0 is NOT FIXED until the corrective change is integrated and post-merge evidence is green.
+- PR #180 is open on exact head `109815f99005ba7024f0c80a5e48afae0499455a`, based on main `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`. PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were observed completed/success on this exact head (2026-12-04).
+- An internal adversarial COMMENT review was recorded on PR #180 (review ID 6210396628). It is explicitly not independent human approval and not merge approval.
+- PR #188 is open on exact head `2081961799f907c19a81bf0ab8e629c810f81bdf`, stacked on PR #180. Its PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were observed completed/success on this exact head (2026-12-04). The live test suite covers slow/stalled TLS clients, trickle deadlines, worker saturation/recovery, healthy-client responsiveness, trust/hostname validation, bearer authentication, plaintext rejection, and POST-before-body-read blocking.
+- PR #188 is 11 commits ahead / 4 behind current PR #180, with merge base `8148b7f93d1c2e66e760ee3ac0177b3eeda7be1d`. The runtime-security workflow content is identical across both branches; the local security review document differs. Reconcile #188 only after #180 is resolved, then rerun exact-head gates.
+- The owner-approved alternative evidence path applies only to PRs #180 and #188, and allows internal adversarial review without misrepresenting it as independent review. Explicit owner acceptance of final residual risks is still PENDING. Separate explicit authorization is required before merge. No self-approval, auto-merge, bypass, or ruleset change.
+
+### Residual risks / disabled capabilities
+- The bearer token is process-wide, not scoped to user/project/execution; token entropy, secret storage/rotation, certificate/key lifecycle and trust distribution require operational evidence.
+- Remote/LAN/public access, browser exposure, CAD/DWG writes, and POST /v1/execute remain DISABLED/BLOCKED. Windows/AutoCAD host and visual runtime remain NOT_RUN.
+- PR #189 and PRs #184–187 are outside the approved alternative review scope.
+- H100 ACTIVE; H101 LOCKED. Golden DWGs remain immutable. No architectural stage advancement follows from security/documentation work.
+
+### Required continuation
+1. Obtain the project owner's explicit acceptance or rejection of the documented local-only residual risks for #180/#188.
+2. Obtain separate merge authorization; integrate #180 only through active repository rules and verify post-merge main CI.
+3. Reconcile #188 onto the resulting main; rerun exact-head CI, security scans and live operational tests, then obtain separate owner acceptance/merge authorization.
+4. After P0 is resolved, resume H100 Golden Understanding (entity semantics, OCS/WCS and INSERT transforms, door/window evidence, units/scale, dimension-to-geometry association, Persian text/font provenance).
+5. Keep H101 locked until H100 acceptance evidence is complete. No runtime editing or CAD write authorization.
+
+---
+
+## Historical handoff — 2026-11-21 (superseded by the live handoff above)
 
 ### Source of truth
 - Repository: `m30morgh1991-prog/architecture-ai-agent`
