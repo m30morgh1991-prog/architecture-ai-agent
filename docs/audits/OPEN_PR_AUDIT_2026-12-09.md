@@ -88,3 +88,115 @@
 - This audit reviewed all 35 open PR titles, base/head metadata and dependency chains, plus patches and exact-head workflow evidence for the priority security, product and documentation PRs listed above. It was not a full line-by-line code audit of every changed file in all 35 PRs.
 - GitHub Actions success is evidence only for the workflow's actual steps. AgentShield and CodeQL workflow success do not mean zero findings; scheduled health checks do not prove Golden semantic truth or production security.
 - No local Windows/AutoCAD execution, Visual Runtime, external provider execution, production deployment, or live CAD write test was performed.
+
+
+## Branch-value and dependency classification — 2026-12-09
+
+### Inventory interpretation
+
+The live snapshot contains **191 branch refs including main** and **35 open PRs**. Branch/PR associations overlap: one reused branch name has both merged-PR history and the current open regulatory-watch PR.
+
+- 35 branch refs are heads of open PRs.
+- 117 merged PR records map to 115 distinct branch refs.
+- 34 closed-unmerged PR records map to 34 branch refs.
+- 7 branch refs have no PR association.
+- main is the protected default branch.
+- No branch was deleted, no PR was closed, and no branch was force-pushed in this audit.
+
+GitHub ahead/behind counts are commit-graph information, not a measure of unique surviving functionality. Squash-merged work can make an old branch look ahead even when its changes are represented on main. Use PR merge history, tree diffs, changed-file overlap, and current-main file presence together.
+
+### Open PR value and disposition
+
+| PR | Value | Dependency / overlap | Recommended disposition |
+|---|---|---|---|
+| #195 | High — durable state and audit record | Direct from main; shares PROJECT_STATE.md and MASTER_HANDOFF.md with #193 | Documentation candidate. Current exact-head checks were successful before this audit extension. Keep open; merge only with owner authorization. |
+| #193 | High — client requirements workflow | Direct from main; same two state files as #195 | Documentation candidate; review the combined state-file result with #195. Requirements only; no runtime intake engine. |
+| #191 | Medium — engineering workflow policy | Direct from main; no code overlap with #195/#193 | Independent documentation candidate; no runtime dependency or security assurance. |
+| #180 | Critical — HTTPS-only loopback runtime and blocked execution endpoint | Direct from current main; base for #188 and newer security children | Priority security release candidate. Exact-head PR CI, Runtime, Bug Hunt and security workflow groups were successful. Owner acceptance of local-only residual risks and separate merge authorization remain outstanding. |
+| #188 | Critical — bounded HTTPS concurrency and deadlines | Stacked on an earlier #180 head; 11 commits ahead / 4 behind latest #180 head at recorded comparison | Reconcile only after #180 is resolved; rerun exact-head checks and live TLS resource tests. |
+| #189 | High — fail-closed idempotency terminal states | Stacked on earlier #180; current comparison is diverged (7 ahead / 5 behind) | Reconcile after #180; normal independent review required. |
+| #185 | High — explicit error-code allowlist | Stacked on earlier #180; 7 ahead / 1 behind current #180 | Preserve; reconcile after #180 and obtain normal review. |
+| #186 | High — prevent boolean authorization bypass of LOCKED elements | Stacked on earlier #180; 9 ahead / 1 behind current #180 | Preserve; reconcile after #180 and obtain normal review. |
+| #187 | High — rejected project versions cannot become active | Stacked on earlier #180; 9 ahead / 1 behind current #180 | Preserve; reconcile after #180 and obtain normal review. |
+| #184 | High — invalid/non-finite detector confidence remains fail-closed | Direct from current main; exact-head CI, Runtime and Bug Hunt successful | Strong independent security candidate; normal review required. |
+| #183 | Low/Medium — offline invariant linter | Direct from current main; exact-head CI, Runtime and Bug Hunt successful | Advisory-only. A clean heuristic result is not a security PASS and must not be wired into a gate without separate review. |
+| #190 | Low — dated Shiraz/Fars regulation research | Direct from current main; research-only | Do not resume recurring monitoring. Retain as historical research until source validity and continued need are reviewed. |
+| #192 | Low — dated Shiraz/Fars regulation research | Direct from current main; currently mergeable=false; branch name also has earlier merged history | Do not merge or resolve conflict merely to clear the queue. Retain as historical research only. |
+| #171–#174 | Low as active PRs — legacy HTTP/HTTPS stack | Old chained runtime/security sequence; overlaps current #180 implementation | Superseded as an integration path by direct-to-current-main #180. Do not merge independently. |
+| #169 | Medium future value, currently blocked — H101 GeometryReference binding | H101 branch; stale main base | Keep H101 locked. Do not merge or advance before H100 acceptance. |
+| #168 | Medium — advisory space-program fit diagnostics | Old main base (14 commits behind); implementation absent from current main | Potential future product value, but advisory-only. Review after security/H100 priorities; never use as compliance or approval authority. |
+| #127 | High — read-only Golden DWG coordinate evidence | Old main base (20 behind); overlaps #129 in four files: dwg_geometry_evidence.py, dwg_semantic_evidence.py, export_golden_dwg_evidence.py, and test_dwg_geometry_evidence.py | Valuable H100 evidence work. Exact-head PR CI, Runtime, Bug Hunt and Golden evidence-export checks were successful. Reconcile jointly with #129; do not integrate either independently. |
+| #128 | High — review reporting, input completeness and PlanModel revision diff | Old main base (20 behind); its three new runtime modules are absent from current main | Valuable review/version-control capability. Refresh and review contracts before considering integration. |
+| #129 | High — read-only Autodesk DWG evidence adapter | Old main base (20 behind); overlaps #127; parent of #130 | Valuable adapter candidate, not a new source of truth. Reconcile with #127 and inspect the whole adapter contract. Actual AutoCAD host validation is not established by generic CI. |
+| #130 | High safety value — rejects unverified AutoCAD snapshot claims | Depends on #129; currently mergeable=false | Do not separate from #129. Preserve the fail-closed correction and resolve the parent/branch conflict before reconsideration. |
+| #132 | Medium/High — AutoCAD 2020 host target | Depends on #130; static compatibility contract checks succeeded | Relevant to the planned AutoCAD 2020 environment. Real AutoCAD 2020 build and in-host NETLOAD smoke test remain NOT_RUN. |
+| #155 | Medium tooling value — DXF layout/viewport/UCS comparison | Base is the merged fix/cad-reader-text-resilience-v0.5 branch | First member of sequential CAD comparison chain. Optional regression tooling, not MVP runtime. |
+| #156 | Medium tooling value — DXF text/dimension styles | Depends on #155 | Keep in sequence; do not merge independently. |
+| #157 | Medium tooling value — XData/extension dictionaries | Depends on #156 | Keep in sequence; do not merge independently. |
+| #158 | Medium tooling value — opaque proxy inventory | Depends on #157 | Last member of chain. All four PR heads had successful PR CI, Runtime and Bug Hunt checks, but the chain is stale and must be refreshed and regression-tested as a unit. |
+| #150–#154 | Low as separate merge candidates — older runtime hardening sequence | Old stack across audit/idempotency/response serialization/request guards; overlapping runtime boundaries now ported into #180 | Do not merge old branches independently. Retire only after confirming #180/#188 and remaining security PRs preserve each required behavior. |
+| #149 | Low/Medium — isolated acadrust DWG-to-DXF pilot | 45 commits ahead / 16 behind current main in recorded comparison; isolated pilot | Keep isolated. No production conversion dependency. Require license review and measured Golden fidelity; failed ezdwg experiment #131 does not prove acadrust is safe. |
+| #139 | Low/Medium — open-source AEC/CAD research | Old base (17 behind) | Research reference only. Recheck licensing and relevance before adopting code, datasets or runtime dependencies. |
+| #119 | Low — historical Shiraz parking-rule source audit | Old base (25 behind) | Reference only. Do not revive discontinued monitoring or promote candidate notes into executable compliance rules. |
+
+### Explicit dependency and overlap graph
+
+- #180 → #188 (strict order; #188 is not ready before the final #180 result).
+- #180 → #189, #185, #186, #187 (reconcile all against final base; each remains under normal review, outside the narrow #180/#188 alternative-review exception).
+- #195 ↔ #193 (both edit PROJECT_STATE.md and MASTER_HANDOFF.md; review combined content before integrating either sequence).
+- #127 ↔ #129 (four overlapping Golden-evidence files; branches diverged from the same old base by 19/51 commits in the comparison). Select one canonical exporter and reconcile the other as a dependent change.
+- #129 → #130 → #132 (Autodesk adapter → snapshot-binding fail-closed correction → AutoCAD 2020 host target).
+- #155 → #156 → #157 → #158 (sequential DXF comparator metadata stack).
+- #150 → #151 → #152 → #154 and legacy #171–#174 are old runtime/security paths; do not merge independently ahead of #180.
+
+### Closed-unmerged PR branches: value and retention decision
+
+| PR(s) | Work | Value and decision |
+|---|---|---|
+| #177 | AI tool registry roadmap | Superseded by merged #179; do not merge duplicate. |
+| #176 | Earlier HTTPS runtime port | Superseded by current-main #180; do not merge. Preserve review history and residual-risk evidence. |
+| #175, #170 | Dated regulation-watch reports | Historical only; no recurring monitoring and no executable rules. |
+| #147, #133, #110, #100, #63 | Older state/governance checkpoints | Historical snapshots superseded by later durable checkpoints. Preserve until backup/retention review; do not merge as current state. |
+| #131 | ezdwg Golden DWG→DXF fidelity experiment | Failed negative evidence: tested conversion omitted most source entities. Never promote ezdwg as a trusted production converter; preserve this failure record. |
+| #123 | Earlier Golden geometry exporter | Review found incomplete LINE/ARC/CIRCLE coordinates could be marked SUPPORTED. Keep as negative evidence; #127 is the newer candidate and still needs reconciliation. |
+| #117 | AgentShield pilot | Superseded by merged #118; no duplicate integration. |
+| #106, #108 | Independent-runner safety policy | Superseded by merged #109. Current runner remains policy/health-check oriented; no verified autonomous execution provider is implied. |
+| #105 | Initial scheduled governance health check | Superseded by later merged refreshes (#107/#109); current scheduled workflow has a successful 2026-12-09 run. |
+| #99, #98, #94 | H100 scale/unit evidence branches | Superseded by #103 and #102 current-main replacements. Do not remerge stale branches; preserve UNKNOWN when effective units are not proven. |
+| #97, #95, #92 | Architectural book / educational drawing research | Superseded by later clean-base replacements (#96/#101). Retain merged research results, not duplicate branches. |
+| #64 | Earlier H100 drawing/dimension semantics | Closed explicitly as superseded by later mainline work. Do not reopen stale branch; verify any remaining dimension-provenance gap against current H100 contracts rather than importing old implementation wholesale. |
+| #67, #62 | External-agent roadmap and design-exam research | Research references only; no runtime authority. Keep only while useful to current H100/H101 roadmap. |
+| #50, #47, #44 | Earlier H91/H90/H89 validation integrations | Closed as superseded by later verified mainline work. Do not merge stale implementations. |
+| #45, #42 | Earlier H87 parser/header compatibility fixes | Superseded by current mainline compatibility work; do not merge old fixes again. |
+| #28 | Relation-aware impact hardening | Closed as superseded by later mainline work. Reopen requirement only if a current impact_analysis.py gap is demonstrated by regression. |
+| #22, #21, #18, #15 | Earlier BIM-ready, rule-engine, ChangeRequest and PlanModel/ConstraintMap stages | Closed as superseded by later mainline contracts/stages; do not merge old stage branches. H101 remains locked. |
+
+### Seven branches with no current PR association
+
+- backup/2026-11-23-c58b2f0 — backup snapshot; preserve.
+- checkpoint/comprehensive-2026-10-08-h100-golden-regression-green — historical H100 regression checkpoint; preserve as evidence, not current Green.
+- checkpoint/live-state-refresh-2026-10-10 — historical state checkpoint; preserve until retention review.
+- chore/daily-backup-2026-10-05 — old backup; retention candidate, not feature work.
+- docs/current-state-h79-gate — historical H79 documentation; no current authority.
+- docs/https-transport-security-contract-mainline — historical contract snapshot; compare with current main before cleanup.
+- feat/h70-plan-model-reconstruction — earlier H70 implementation branch without an associated PR; likely superseded by merged H70 v2, but compare before deleting.
+
+### Cleanup policy
+
+- Do not mass-delete branches.
+- The 115 refs with merged-PR history are cleanup candidates only after confirming they are not the base of an open PR, workflow trigger, release/checkpoint reference, or needed audit artifact.
+- Keep backup and checkpoint refs until a separate retention decision confirms their evidence is persisted elsewhere.
+- For closed-unmerged branches, retain negative evidence and superseded rationale; do not reopen or merge merely to reduce branch count.
+- First resolve open dependency chains, then archive/delete only individually verified redundant refs. No deletion or PR closure is authorized by this audit.
+
+### Updated safe execution order
+
+1. Keep #195 documentation checkpoint open; its exact-head CI must be rerun after this audit extension.
+2. Review combined state-file diff for #195 and #193; keep #191 independent. No merge without owner authorization.
+3. Obtain outstanding local-only residual-risk acceptance and separate merge authorization for #180. Verify post-merge exact-SHA main checks if authorized.
+4. Reconcile #188 and #189/#185–#187 against final #180; rerun exact-head gates and required live HTTPS tests.
+5. Review #184 independently; keep #183 advisory-only.
+6. Reconcile #127 and #129 into one canonical Golden evidence path; refresh #128; then resolve #130 and #132 in dependency order. Do not mutate Golden DWG originals.
+7. Only after H100 evidence contracts and real Golden regression are accepted may H101 be reconsidered.
+8. Keep #155–#158 and #149 isolated as optional CAD conversion/comparison tooling; no MVP runtime adoption.
+9. Close/clean obsolete branches only after owner-controlled decision and per-branch retention checks.
