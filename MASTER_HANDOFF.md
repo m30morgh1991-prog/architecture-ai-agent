@@ -1,4 +1,5 @@
 ## Live handoff — 2026-12-06 (verified live repository state)
+- Full read-only inventory of all 35 open PRs, dependency chains, stale bases, exact-head evidence and recommended execution order: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md`.
 
 ### Latest scheduled health check — 2026-12-09
 - Scheduled Governance Health Check run `48232271976` completed/success on event SHA `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`.
