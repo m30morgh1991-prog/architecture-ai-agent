@@ -1,5 +1,8 @@
 ## Live repository checkpoint — 2026-12-06 (verified against live GitHub)
 
+- **2026-12-09 scheduled health evidence:** Scheduled Governance Health Check run `48232271976` completed/success on event SHA `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`. The job ran runtime smoke tests, the complete unittest suite (**510 tests passed**), and Bug Hunt governance contract tests (**10 tests passed**). This is read-only mainline health evidence; it does not replace exact-head PR gates, Golden DWG regression, Visual Runtime, or H100 acceptance, and it does not unlock H101.
+- **Additional open-PR audit:** PR #184 (invalid detector confidence), #183 (offline heuristic invariant linter), #193 (architectural client brief requirements), and #191 (selected engineering workflow practices) each have PR CI Gate, Runtime Tests, and Mandatory Bug Hunt completed/success on their currently observed exact heads. They remain open; these checks are not merge approval. PR #183 remains an advisory heuristic only and is not wired into CI. PR #193 is a product-requirement document, not a runtime implementation.
+
 - Current `main` HEAD: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b` (documentation-only PR #182 merge). Latest code-bearing `main` SHA remains `9cc514598e35b34d4760e27fe6320e21e985970b` (PR #179).
 - The repository default branch is `main`. Do not infer branch state from repository `pushed_at`; inspect exact refs and PR heads.
 - **P0 security is NOT FIXED on main.** The mainline runtime still contains the plaintext all-interface listener described in the prior checkpoint. Do not deploy or describe mainline runtime as secure.
