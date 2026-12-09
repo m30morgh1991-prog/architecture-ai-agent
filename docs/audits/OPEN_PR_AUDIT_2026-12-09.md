@@ -5,7 +5,7 @@
 - Repository: `m30morgh1991-prog/architecture-ai-agent`
 - Current `main`: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`.
 - Open pull requests observed: 35.
-- Branch inventory: first page returned 100 branches with a continuation cursor, so the repository has more than 100 visible branches.
+- Branch inventory: 191 visible branches were returned across two pages; a third-page query returned zero additional branches.
 - This is a read-only dependency/status audit plus a documentation-only checkpoint. No merge, branch deletion, force-push, ruleset change, Golden DWG mutation, or H-stage advancement was performed.
 
 ## Verified health evidence
@@ -63,7 +63,7 @@
 ## Regulatory and documentation PRs
 
 - PR #190 and #192 are regulation-watch documentation PRs. They do not create executable compliance rules. PR #192 currently reports `mergeable=false`; resolve the conflict and recheck source validity only if the project owner decides this research is still needed.
-- PR #195 is the current durable-state checkpoint. Its final documented head is `3d610adc64c838516bf4bb3ebc62ef4847a58be4`; PR CI Gate run #1054, Runtime Tests run #1341 and Mandatory Bug Hunt run #1013 all completed/success on 2026-12-09. It remains open and unmerged.
+- PR #195 is the current durable-state checkpoint and remains open/unmerged. The previous documented head `3d610adc64c838516bf4bb3ebc62ef4847a58be4` passed PR CI Gate, Runtime Tests and Mandatory Bug Hunt; a later documentation-only audit update changed the head. Always use the live PR's current exact head/checks for readiness; do not carry earlier results forward.
 - PR #193 and #191 also remain open despite green checks; checks are not merge authorization.
 
 ## Mainline and H-stage status
