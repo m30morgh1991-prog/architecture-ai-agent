@@ -63,7 +63,7 @@
 ## Regulatory and documentation PRs
 
 - PR #190 and #192 are regulation-watch documentation PRs. They do not create executable compliance rules. PR #192 currently reports `mergeable=false`; resolve the conflict and recheck source validity only if the project owner decides this research is still needed.
-- PR #195 is the current durable-state checkpoint. Its updated exact head is `583c04a49163372c8e1146857268f38fc0986de1`; PR CI Gate, Runtime Tests and Mandatory Bug Hunt completed/success. It remains open and unmerged.
+- PR #195 is the current durable-state checkpoint. Its final documented head is `3d610adc64c838516bf4bb3ebc62ef4847a58be4`; PR CI Gate run #1054, Runtime Tests run #1341 and Mandatory Bug Hunt run #1013 all completed/success on 2026-12-09. It remains open and unmerged.
 - PR #193 and #191 also remain open despite green checks; checks are not merge authorization.
 
 ## Mainline and H-stage status
