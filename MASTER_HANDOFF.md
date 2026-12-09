@@ -1,5 +1,11 @@
 ## Live handoff — 2026-12-06 (verified live repository state)
 
+### Latest scheduled health check — 2026-12-09
+- Scheduled Governance Health Check run `48232271976` completed/success on event SHA `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`.
+- Runtime smoke tests passed; the complete unittest suite passed (**510 tests**); Bug Hunt governance contract tests passed (**10 tests**).
+- This is read-only health evidence, not a replacement for exact-head PR checks, Golden DWG regression, Visual Runtime, or H100 acceptance. H101 remains LOCKED.
+- Additional exact-head CI status observed: PR #184, #183, #193, and #191 each have PR CI Gate, Runtime Tests, and Mandatory Bug Hunt completed/success. All remain open and require normal review/authorization; PR #183 is advisory-only, while PR #193 records requirements only (no runtime implementation).
+
 ### Source of truth
 - Repository: `m30morgh1991-prog/architecture-ai-agent`
 - Current `main` HEAD: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b` (PR #182 documentation-only merge).
