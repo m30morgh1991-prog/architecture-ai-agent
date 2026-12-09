@@ -200,3 +200,15 @@ GitHub ahead/behind counts are commit-graph information, not a measure of unique
 7. Only after H100 evidence contracts and real Golden regression are accepted may H101 be reconsidered.
 8. Keep #155–#158 and #149 isolated as optional CAD conversion/comparison tooling; no MVP runtime adoption.
 9. Close/clean obsolete branches only after owner-controlled decision and per-branch retention checks.
+
+
+### Focused code-level follow-up — #127 / #129 / #130
+
+A focused read of the current branch files and test names refines the earlier overlap assessment:
+
+- The #129 branch contains the same read-only entity-coordinate extraction family as #127 (LINE, LWPOLYLINE, ARC, CIRCLE, ELLIPSE, SPLINE), entity-specific completeness checks, coordinate-frame UNKNOWN status, and CSV evidence serialization.
+- The #129 version additionally rejects boolean numeric coordinate/geometry values and has a test for that case; its unit-evidence tests distinguish declared INSUNITS from parser-reported units. Its focused geometry test set covers the partial-coordinate failure previously found in #123 and covered by #127.
+- Therefore #129 is currently the stronger canonical candidate for the shared Golden geometry exporter. Treat #127 as a likely duplicate/superseded candidate, not a second independent integration. Keep #127 open only until #129 is refreshed and its full exact-head evidence confirms the behavior is retained; then propose closing #127 as superseded (owner authorization still required).
+- The #129 Autodesk adapter already returns NEEDS_REVIEW when disk-hash continuity is present but in-memory Database-to-disk binding is not independently proven. #130 adds a specific regression for a forged exporter VERIFIED claim and an explicit acceptance note. This is useful, but #130 is 3 commits ahead / 29 behind the current #129 branch in the latest comparison and is not mergeable; refresh it onto the current #129 head before treating its test as current.
+- #132 remains downstream of #130 and still has no real AutoCAD 2020 host build or NETLOAD evidence.
+- #128 is independent of the Golden exporter overlap. Its three modules add 46 focused tests for report aggregation, input completeness, and PlanModel revision comparison, but the PR explicitly does not wire these helpers into the runtime pipeline. Treat it as a high-value contract candidate, not as an implemented end-to-end feature.
