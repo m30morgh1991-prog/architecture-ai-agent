@@ -301,3 +301,55 @@ This refresh is documentation/governance only. It does not claim that any closed
 13. #155–#158 — keep parked outside MVP; only revisit as one sequential optional stack.
 
 No merge, branch deletion, force-push, protection change, H-stage advancement or Golden DWG modification is authorized by this audit. H100 ACTIVE; H101 LOCKED.
+
+
+### Exact branch-ref deletion candidates (44)
+
+The following refs were revalidated on 2026-12-18. Each is present, has no current open PR as its head, and is not the base of any current open PR. They have no commits ahead of `main` in the previous compare audit. These are deletion candidates, not deleted refs. The connected GitHub action set has no branch/ref deletion operation, so the refs remain intact pending an authorized deletion mechanism.
+
+- `checkpoint/comprehensive-2026-10-08-h100-golden-regression-green`
+- `checkpoint/h100-pr86-state`
+- `checkpoint/h100-pr88-state`
+- `checkpoint/live-state-refresh-2026-10-10`
+- `chore/h97-state-sync`
+- `chore/h98-state-sync`
+- `chore/persist-h100-pr76-checkpoint`
+- `chore/persist-h100-ug04-checkpoint`
+- `chore/persist-h100-ug06-checkpoint`
+- `feat/h62-space-model-contract`
+- `feat/h63-plan-model-space-integration`
+- `feat/h64-space-extraction-evidence`
+- `feat/h67-space-topology-normalization`
+- `feat/h68-architectural-element-detection`
+- `feat/h88-before-after-detection`
+- `feat/h89-runtime-before-after-integration-v2`
+- `feat/h90-post-edit-diff-integration-v2`
+- `feat/h91-final-validation-contract-v2`
+- `feat/h92-final-validation-bypass-guard`
+- `feat/h93-audit-idempotency-evidence`
+- `feat/h94-visual-dwg-evidence-hardening`
+- `feat/h96-release-gate-evidence`
+- `feat/h97-runtime-evidence-integration`
+- `feat/h98-plan-understanding-core`
+- `feat/h99-architectural-relations`
+- `feat/h100-input-source-boundary`
+- `feat/h100-semantic-evidence-foundation`
+- `feat/mandatory-bug-hunting-gate`
+- `feat/native-drawing-evidence`
+- `feat/real-plan-space-rebuild`
+- `feature/autocad-mcp-adapter-contract`
+- `feature/h100-candidatefact-provenance`
+- `feature/h100-dwg-semantic-evidence`
+- `feature/h100-golden-integrity-cad-readonly`
+- `feature/h100-level-elevation-semantics`
+- `feature/h100-negative-evidence-hardening`
+- `feature/h100-ug04-domain-status`
+- `feature/h100-ug04-enforce-domain-truth`
+- `feature/h100-ug06-adversarial`
+- `research/h100-golden-understanding-lock`
+- `verify/h100-golden-runner-cli`
+- `verify/h100-golden-source-hashes`
+- `verify/h100-ug03-cli-e2e`
+- `verify/mainline-h100-checkpoint`
+
+Do not delete the backup checkpoint `backup/2026-11-23-c58b2f0` or any branch not listed here without a fresh dependency check. Re-run the branch inventory and open-PR head/base scan immediately before deletion; never delete `main`, an active PR head/base, or a retained evidence branch.
