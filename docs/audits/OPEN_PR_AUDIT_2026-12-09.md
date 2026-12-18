@@ -260,3 +260,44 @@ This section supersedes the 2026-12-09 *live counts and dispositions* below wher
 ### Verification boundary
 
 This refresh is documentation/governance only. It does not claim that any closed PR's changes are merged into main, that the branch count has decreased, that mainline P0 security is fixed, or that H100/H101 acceptance has changed.
+
+
+---
+
+## Live follow-up refresh — 2026-12-18 (after conflict reconciliation)
+
+### Current inventory
+- Branch refs: 191 (100 on page 1, 91 on page 2). Open PRs: 21.
+- Closed unmerged PRs: #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, #192, #127, #193 (14 total). All have disposition comments. No PR merge occurred.
+- Forty-four branch refs were revalidated as present and without a current open PR head. They remain deletion candidates only; the connected GitHub toolset exposes no branch/ref deletion action, so no ref was deleted. Total refs remain 191.
+
+### Resolved overlaps
+- **#193 / #195:** Full #193 requirements specification and accepted requirement were ported into #195's documentation branch. Exact head `363cedba030f8db126967a3e79bf61619cbe9abf` passed Runtime Tests, PR CI Gate and Bug Hunt Gate. #193 was then closed unmerged as superseded. #195 remains open and is a documentation merge candidate, pending normal authorization.
+- **#127 / #129:** Side-by-side comparison found #129 preserves the entity-specific geometry CSV evidence and regression test, while adding stricter boolean/degree validation and scale/unit/layer evidence. #127 was closed unmerged as superseded. #129 is canonical but its base is stale.
+
+### Security lane
+- #180 exact head `109815f99005ba7024f0c80a5e48afae0499455a`: PR CI, Runtime Tests, Bug Hunt, Runtime Security Scans and AgentShield pilot completed/success. The 2026-11-28 owner-approved alternative evidence path supersedes the older request for independent human review for this local-only #180/#188 pair, but does not replace explicit owner acceptance of final residual risks or separate merge authorization.
+- #180 alone is not operationally resilient against slow-client resource exhaustion. #188 is the intended dependent fix and remains 11 commits ahead / 4 behind #180, merge base `8148b7f93d1c2e66e760ee3ac0177b3eeda7be1d`. Keep #188 stacked until #180 is resolved; then rebase/reconcile and rerun all exact-head gates and live slow-client, trickle-deadline, worker-cap, saturation/recovery and healthy-client tests.
+- Mainline P0 remains NOT FIXED until integration and post-merge verification. Remote/LAN/browser exposure, CAD writes and POST execution remain disabled.
+
+### Golden chain
+- #129 is the canonical evidence candidate. #130 currently uses old #129 base SHA `4924622886aa00d7f1c039e010269b7d47f7c359`; relative to current #129 it is 3 ahead / 29 behind and GitHub reports mergeable=false. Reconcile #129, then rebase/retest #130, then rebase/retest #132 on the new #130 head.
+- #132 currently stacks on the inspected #130 head. Its AutoCAD 2020 compatibility workflow is a contract test, not proof of a real Windows/AutoCAD host or visual runtime PASS.
+- #155 → #156 → #157 → #158 remains a sequential optional CAD comparison stack, outside MVP; do not merge it as independent parallel PRs.
+
+### Merge recommendations
+1. #195 — recommend merge after final read-back and user authorization; its exact-head CI is green and it contains the reconciled #193 requirement.
+2. #180 — first security integration candidate only after explicit owner acceptance of local-only residual risks and separate merge authorization; keep runtime deployment disabled until #188 is reconciled and validated.
+3. #188 — after #180, rebase/reconcile and rerun exact-head + live operational checks; separate owner acceptance/authorization required.
+4. #185, #186, #187, #189 — review/rebase individually onto the post-#180 main; preserve exact-head CI. #189 touches idempotency also changed by #180, so inspect its diff carefully.
+5. #184 — independent detector-confidence hardening candidate; rebase to current main and rerun CI before merge.
+6. #183 — advisory-only invariant-linter pilot; do not wire into mandatory CI without a separate false-positive/coverage review.
+7. #191 — documentation-only engineering-practice adoption candidate; review scope and avoid implying tool installation.
+8. #129 → #130 → #132 — only after security lane; reconcile and test sequentially. #129 first, then #130, then #132.
+9. #128 — keep as an independent review-contract/input-completeness candidate; architecture review and exact-head CI required.
+10. #168 — keep advisory-only/draft; defer until after P0 and a refreshed base.
+11. #169 — do not merge; H101 remains locked.
+12. #173 — legacy runtime stack; do not merge independently ahead of #180; close as superseded after the security lane is accepted.
+13. #155–#158 — keep parked outside MVP; only revisit as one sequential optional stack.
+
+No merge, branch deletion, force-push, protection change, H-stage advancement or Golden DWG modification is authorized by this audit. H100 ACTIVE; H101 LOCKED.
