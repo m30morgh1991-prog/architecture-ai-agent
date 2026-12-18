@@ -374,3 +374,11 @@ PR #91 was merged at \`2dfcd893ed97028f69982477dc7d9d6741eff9ca\` after exact-he
 - #180/#188 remain the primary security lane; explicit owner residual-risk acceptance and separate merge authorization are still required. Mainline P0 remains NOT FIXED until integration and post-merge verification.
 - #193/#195 share state-file changes and require one reconciled durable result. #129 is the preferred Golden evidence candidate; #127/#130/#132 remain dependent reconciliation work. #155–#158 remain optional sequential tooling.
 - No code, PlanModel, ConstraintMap, ApprovedChangePlan, Golden DWG, or H-stage changes were made by this cleanup. H100 active; H101 locked.
+
+
+## Product requirement handoff — PR #193 reconciled (2026-12-18)
+
+- The complete Architectural Client Brief & Requirements Analysis specification from PR #193 is now included at `docs/architecture/architectural-client-brief-requirements-analysis.md` in the consolidated PR #195 branch.
+- Preserve the four-stage workflow: Client Intake → Architectural Analysis → Designer Brief → Approved Architectural Design Brief. It is upstream of PlanModel / ConstraintMap and does not authorize edits or bypass ApprovedChangePlan, validation, or controlled editing.
+- Keep client questions plain-language and designer analysis professional/technical. Carry evidence provenance, stable requirement IDs, priority, certainty, dependencies, version history and approvals. Unknowns/conflicts remain fail-closed.
+- PR #193's state/handoff delta and PR #195's live cleanup checkpoint are now represented together; verify the new exact head with CI before recommending #193 be closed as superseded. No merge/close was performed.
