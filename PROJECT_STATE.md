@@ -352,3 +352,13 @@ Next: section marker/cut-plane/direction semantics, then scale/unit semantics.
 - Independent runner remains design + deterministic fail-closed policy only. The scheduled read-only health-check workflow exists, but its first successful post-merge manual/scheduled run is not yet verified. No AI execution provider or credentials are configured/verified; autonomous editing remains disabled.
 - Next non-conflicting steps: verify a health-check run from GitHub Actions; research/select an allowed provider/execution backend without committing secrets; then implement a bounded, event-driven canary in an isolated branch with strict concurrency, budgets, exact-SHA checks, and failure recovery.
 - H100 remains active and H101 locked. Golden DWGs remain immutable. Human-controlled merge and stage advancement remain mandatory.
+
+## Live cleanup checkpoint — 2026-12-18
+
+- Live branch inventory: 191 refs (two pages; no third page).
+- Open PR queue reduced from 35 to 23 by closing #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, and #192 as historical, superseded, or not planned. Disposition comments were recorded on each.
+- The 12 corresponding branch refs were retained. No branch deletion, merge, force-push, or H-stage advancement occurred.
+- Current open PRs: #195, #188, #180, #187, #186, #185, #189, #193, #191, #184, #183, #169, #173, #168, #158, #157, #156, #155, #129, #127, #128, #130, #132.
+- Security and Golden evidence dependency chains remain open and must be reconciled in order. Mainline P0 security remains NOT FIXED; H100 remains ACTIVE and H101 LOCKED.
+- Full refreshed disposition and exact-head evidence: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md` (live refresh section dated 2026-12-18).
+- This documentation refresh changes no runtime behavior and is not merge authorization.
