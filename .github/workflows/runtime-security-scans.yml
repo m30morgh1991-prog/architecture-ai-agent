@@ -1,0 +1,54 @@
+name: Runtime Security Scans
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+concurrency:
+  group: runtime-security-scans-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codeql:
+    name: CodeQL Python Analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+          build-mode: none
+      - name: Analyze
+        uses: github/codeql-action/analyze@v3
+
+  python-security:
+    name: Bandit and Dependency Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install audit tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install bandit pip-audit
+      - name: Report all Bandit findings (including low severity)
+        run: bandit -r runtime -f txt -l --exit-zero
+      - name: Enforce Bandit medium/high severity gate
+        run: bandit -r runtime -ll
+      - name: Audit runtime dependencies
+        run: pip-audit -r requirements.txt
