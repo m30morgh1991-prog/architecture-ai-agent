@@ -212,3 +212,51 @@ A focused read of the current branch files and test names refines the earlier ov
 - The #129 Autodesk adapter already returns NEEDS_REVIEW when disk-hash continuity is present but in-memory Database-to-disk binding is not independently proven. #130 adds a specific regression for a forged exporter VERIFIED claim and an explicit acceptance note. This is useful, but #130 is 3 commits ahead / 29 behind the current #129 branch in the latest comparison and is not mergeable; refresh it onto the current #129 head before treating its test as current.
 - #132 remains downstream of #130 and still has no real AutoCAD 2020 host build or NETLOAD evidence.
 - #128 is independent of the Golden exporter overlap. Its three modules add 46 focused tests for report aggregation, input completeness, and PlanModel revision comparison, but the PR explicitly does not wire these helpers into the runtime pipeline. Treat it as a high-value contract candidate, not as an implemented end-to-end feature.
+
+## Live repository refresh — 2026-12-18
+
+This section supersedes the 2026-12-09 *live counts and dispositions* below where they differ. The 2026-12-09 inventory remains preserved as historical evidence.
+
+### Current inventory and actions
+
+- Rechecked all visible branch refs: 191 total across two pages; a third-page query returned zero additional branches.
+- Rechecked the open-PR queue: 35 before cleanup; 12 PRs were closed as superseded, historical, or not planned; 23 remain open.
+- Closed PRs: #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, #192.
+- A disposition comment was added to each closed PR. All 12 source branches were retained; no branch ref was deleted, no PR was merged, no force-push was made, and no H-stage was advanced.
+- Current open PR numbers: #195, #188, #180, #187, #186, #185, #189, #193, #191, #184, #183, #169, #173, #168, #158, #157, #156, #155, #129, #127, #128, #130, #132.
+
+### Exact-head evidence refreshed
+
+- #180 head `109815f99005ba7024f0c80a5e48afae0499455a`: PR CI Gate, Runtime Tests, Mandatory Bug Hunt, Runtime Security Scans, and AgentShield pilot completed/success.
+- #188 head `2081961799f907c19a81bf0ab8e629c810f81bdf`: the same workflow groups completed/success. It remains 11 commits ahead / 4 behind #180 and must be reconciled only after #180 is resolved.
+- #184, #183, #189, #185, #186, and #187 exact heads: all observed PR CI, Runtime Tests, and Bug Hunt checks completed/success; the applicable security scans also completed/success for #185–#189. Green checks are not merge authorization.
+- #127, #129, #130, and #132 exact heads: PR CI, Runtime Tests, Bug Hunt, and their applicable Golden evidence/host-contract workflows completed/success. This does not establish a real AutoCAD host run or semantic Golden acceptance.
+- #155–#158 exact heads: PR CI, Runtime Tests, and Bug Hunt completed/success on each PR. They remain a sequential optional tooling stack.
+- #193 and #191 exact heads: PR CI, Runtime Tests, and Bug Hunt completed/success.
+- #149's dedicated acadrust DWG-to-DXF pilot workflow completed/failure; its PR was closed as an isolated experiment. #192 had no workflow runs and was non-mergeable before closure.
+- #195 exact head `246bf4e09e913955f995cc2fc60fe94c21e0e4fb` had PR CI, Runtime Tests, and Bug Hunt completed/success before this refresh commit. The new head created by this refresh requires fresh exact-head checks.
+
+### Dependency and disposition updates
+
+- #180 remains the primary current-main HTTPS-only candidate. Mainline P0 security remains NOT FIXED until an authorized integration and post-merge exact-SHA verification.
+- #188 is dependent on #180. #189, #185, #186, and #187 also require reconciliation against their final base and normal independent review.
+- #173 remains open as the consolidated legacy runtime fallback. Old component PRs #150–#154 and containment PR #171 were closed; #174 and the v1 contract #172 were closed as superseded by the current-main #180/#188 lane.
+- #193 and #195 both modify `PROJECT_STATE.md` and `MASTER_HANDOFF.md`. Their content must be reconciled as one durable state result; do not merge both independently without resolving the shared-file overlap.
+- #129 remains the stronger canonical Golden evidence candidate over #127, but both are retained until #129 is refreshed and the shared geometry behavior is verified. #130 must be refreshed onto the final #129 head before #132 is considered.
+- #155 → #156 → #157 → #158 remains sequential and optional; no MVP runtime adoption is authorized.
+- #168 is advisory-only and stale against main; #128 is a valuable contract candidate but is not wired into the runtime pipeline. #169 remains H101-locked.
+- Regulatory research PRs #119, #190, and #192 were closed as historical/reference work. No recurring monitoring or executable-rule promotion is reactivated.
+
+### Next safe sequence
+
+1. Reconcile #193 with #195's state-file changes and rerun exact-head checks on the final durable documentation head.
+2. Obtain explicit owner acceptance of #180/#188 residual risks and separate merge authorization; do not merge automatically.
+3. If authorized, integrate #180 and verify post-merge main checks, then reconcile #188 and its live HTTPS resource tests.
+4. Rebase/review #189 and #185–#187 against the final security base.
+5. Refresh #129 as the canonical Golden evidence path; reconcile #127/#130/#132 in dependency order and preserve immutable Golden DWGs.
+6. Keep #155–#158 isolated as optional tooling; revisit #128/#168 only after the security and H100 evidence lanes.
+7. Perform branch-ref deletion only after a separate per-branch retention/dependency check. Closed PR branches remain available pending that review.
+
+### Verification boundary
+
+This refresh is documentation/governance only. It does not claim that any closed PR's changes are merged into main, that the branch count has decreased, that mainline P0 security is fixed, or that H100/H101 acceptance has changed.
