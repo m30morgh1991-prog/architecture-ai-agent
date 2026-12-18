@@ -1,4 +1,25 @@
-## Live repository checkpoint — 2026-11-21 (verified after PR #178 and #179)
+## Live repository checkpoint — 2026-12-06 (verified against live GitHub)
+- Full 2026-12-09 read-only audit of all 35 open PRs, branch dependencies, priority exact-head checks, stale stacks and safe continuation order: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md`.
+
+- **2026-12-09 scheduled health evidence:** Scheduled Governance Health Check run `48232271976` completed/success on event SHA `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`. The job ran runtime smoke tests, the complete unittest suite (**510 tests passed**), and Bug Hunt governance contract tests (**10 tests passed**). This is read-only mainline health evidence; it does not replace exact-head PR gates, Golden DWG regression, Visual Runtime, or H100 acceptance, and it does not unlock H101.
+- **Additional open-PR audit:** PR #184 (invalid detector confidence), #183 (offline heuristic invariant linter), #193 (architectural client brief requirements), and #191 (selected engineering workflow practices) each have PR CI Gate, Runtime Tests, and Mandatory Bug Hunt completed/success on their currently observed exact heads. They remain open; these checks are not merge approval. PR #183 remains an advisory heuristic only and is not wired into CI. PR #193 is a product-requirement document, not a runtime implementation.
+
+- Current `main` HEAD: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b` (documentation-only PR #182 merge). Latest code-bearing `main` SHA remains `9cc514598e35b34d4760e27fe6320e21e985970b` (PR #179).
+- The repository default branch is `main`. Do not infer branch state from repository `pushed_at`; inspect exact refs and PR heads.
+- **P0 security is NOT FIXED on main.** The mainline runtime still contains the plaintext all-interface listener described in the prior checkpoint. Do not deploy or describe mainline runtime as secure.
+- PR #180: open, based on current main `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`, exact head `109815f99005ba7024f0c80a5e48afae0499455a`. On this exact head, PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were all observed completed/success on 2026-12-04. CodeQL workflow success/SARIF upload is not a zero-alert assertion. An internal adversarial COMMENT review was recorded on 2026-12-06 (review ID 6210396628); it is not independent human approval and not merge approval.
+- The owner-approved alternative evidence path in `docs/security/LOCAL_HTTPS_SECURITY_REVIEW.md` is limited to loopback-only PRs #180 and #188. It permits documented internal adversarial review instead of claiming independent human review, but still requires exact-head automated checks, operational tests, residual-risk documentation, and explicit owner acceptance before any merge decision. Owner acceptance of the final residual risks remains PENDING.
+- PR #188: open, stacked on `fix/security-https-runtime-current-main`, exact head `2081961799f907c19a81bf0ab8e629c810f81bdf`. Its PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were observed completed/success on this exact head. Live HTTPS slow-client, trickle-client deadline, concurrency saturation/recovery, healthy-client responsiveness, certificate/hostname, authentication, plaintext rejection, and blocked-POST tests are present in its test suite and Bug Hunt evidence.
+- PR #188 is **DIVERGED** from the latest PR #180 head: 11 commits ahead, 4 behind, merge base `8148b7f93d1c2e66e760ee3ac0177b3eeda7be1d`. The security-scan workflow file has identical content on both branches; the local security evidence document differs. Reconcile/rebase only after PR #180 is resolved; rerun all exact-head checks afterward. Do not retarget #188 to main prematurely.
+- The #180/#188 internal adversarial reviews are COMMENT-only. Neither PR is approved or merged. No auto-merge, branch-protection change, bypass, or self-approval is authorized. The project owner must explicitly accept the documented residual risks and separately authorize merge actions.
+- PR #189 and PRs #184–187 are outside the owner-approved alternative review scope; do not extend that exception to them.
+- Security residuals remain: process-wide shared bearer token is not scoped authorization; token entropy/storage/rotation and certificate/key lifecycle require operator evidence; Origin/CSRF, rate limiting, remote/LAN access, Windows/AutoCAD host, and visual runtime remain NOT_RUN or out of scope. Remote/LAN and CAD writes remain DISABLED.
+- H100 remains ACTIVE; H101 remains LOCKED. Golden DWG fixtures remain immutable. No PlanModel, ConstraintMap, ApprovedChangePlan, architectural understanding, or Golden DWG change is authorized by these security reviews.
+- Immediate sequence: (1) owner reviews and explicitly accepts or rejects the documented local-only residual risks for #180/#188; (2) obtain separate explicit merge authorization, integrate #180 only under active rules and verify post-merge main CI; (3) reconcile #188 onto the resulting main and rerun exact-head CI/security/live tests; (4) obtain separate owner acceptance/merge authorization for #188; (5) only after P0 is resolved, resume H100 Golden Understanding. H101 stays locked until H100 acceptance evidence is complete.
+
+---
+
+## Historical checkpoint — 2026-11-21 (superseded by the live checkpoint above)
 
 - Latest code-bearing `main` SHA: `9cc514598e35b34d4760e27fe6320e21e985970b` (PR #179 merge). The current `main` HEAD at this checkpoint is the documentation-only PR #181 merge `7d18c6acc6f3afccd16a8dea2b3fa14befe68895`; it changes only PROJECT_STATE.md, MASTER_HANDOFF.md, and Bug Hunt evidence, not runtime/product code. PR #178 was squash-merged at `e828d4e75b14bdb63c8f8be2fcc80856cd2966b3`.
 - Post-merge checks on exact current main HEAD `7d18c6acc6f3afccd16a8dea2b3fa14befe68895`: PR CI Gate, Runtime Tests, and Mandatory Bug Hunt all completed/success. The code-bearing baseline `9cc514598e35b34d4760e27fe6320e21e985970b` also has all three post-merge checks completed/success.
@@ -331,3 +352,35 @@ Next: section marker/cut-plane/direction semantics, then scale/unit semantics.
 - Independent runner remains design + deterministic fail-closed policy only. The scheduled read-only health-check workflow exists, but its first successful post-merge manual/scheduled run is not yet verified. No AI execution provider or credentials are configured/verified; autonomous editing remains disabled.
 - Next non-conflicting steps: verify a health-check run from GitHub Actions; research/select an allowed provider/execution backend without committing secrets; then implement a bounded, event-driven canary in an isolated branch with strict concurrency, budgets, exact-SHA checks, and failure recovery.
 - H100 remains active and H101 locked. Golden DWGs remain immutable. Human-controlled merge and stage advancement remain mandatory.
+
+## Live cleanup checkpoint — 2026-12-18
+
+- Live branch inventory: 191 refs (two pages; no third page).
+- Open PR queue reduced from 35 to 23 by closing #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, and #192 as historical, superseded, or not planned. Disposition comments were recorded on each.
+- The 12 corresponding branch refs were retained. No branch deletion, merge, force-push, or H-stage advancement occurred.
+- Current open PRs: #195, #188, #180, #187, #186, #185, #189, #193, #191, #184, #183, #169, #173, #168, #158, #157, #156, #155, #129, #127, #128, #130, #132.
+- Security and Golden evidence dependency chains remain open and must be reconciled in order. Mainline P0 security remains NOT FIXED; H100 remains ACTIVE and H101 LOCKED.
+- Full refreshed disposition and exact-head evidence: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md` (live refresh section dated 2026-12-18).
+- This documentation refresh changes no runtime behavior and is not merge authorization.
+
+
+## Product requirement reconciliation — PR #193 absorbed into durable checkpoint (2026-12-18)
+
+- PR #193 adds the accepted Architectural Client Brief & Requirements Analysis requirement. Its complete specification is preserved at `docs/architecture/architectural-client-brief-requirements-analysis.md`.
+- The requirement workflow is Client Intake → Architectural Analysis → Designer Brief → Approved Architectural Design Brief, upstream of PlanModel and ConstraintMap.
+- Client-facing and designer-facing questions remain separate. Requirements retain IDs, provenance, certainty/status, dependencies, approvals and version history. Missing or contradictory evidence remains UNKNOWN / SOURCE_REQUIRED / NEEDS_REVIEW / BLOCKED; assumptions are not silently promoted.
+- This is a product requirement only. No runtime questionnaire, PlanModel/ConstraintMap schema change, BIM capability, regulatory automation, CAD editing, or render-generation implementation is claimed.
+- PR #193 and PR #195 both touched durable state files. Their changes are reconciled here without replacing the 2026-12-18 cleanup/security checkpoint or dropping the new requirements specification. PR #193 remains open pending verification of this consolidated checkpoint; no merge or close action is implied.
+
+
+## Live repository follow-up — 2026-12-18 (conflict dispositions and branch deletion audit)
+
+- Open PR count is now 21 (down from 35): 14 PRs are closed unmerged with recorded dispositions: #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, #192, #127, and #193. No PR was merged in this cleanup.
+- PR #193's complete Architectural Client Brief & Requirements Analysis specification was copied into this branch and the state/handoff deltas were reconciled. Consolidated exact head `363cedba030f8db126967a3e79bf61619cbe9abf` passed Runtime Tests, PR CI Gate, and Bug Hunt Gate. PR #193 was then closed unmerged as superseded.
+- PR #127 was compared file-by-file with #129 and closed unmerged as superseded. #129 contains the entity-specific geometry export and CSV regression coverage, plus stricter boolean/degree validation and additional scale/unit/layer evidence. #129 remains the canonical Golden candidate, not yet merge-ready.
+- Golden dependency chain: #129 → #130 → #132. #130 is still based on the older #129 SHA `4924622886aa00d7f1c039e010269b7d47f7c359`, is 3 commits ahead / 29 behind current #129 and is currently non-mergeable. Reconcile #129 first, then rebase/retest #130, then #132.
+- Security dependency: #180 exact head `109815f99005ba7024f0c80a5e48afae0499455a` has PR CI, Runtime, Bug Hunt, security scans and AgentShield pilot completed/success. #188 is 11 ahead / 4 behind #180 (merge base `8148b7f93d1c2e66e760ee3ac0177b3eeda7be1d`) and has its own exact-head checks completed/success. Reconcile #188 only after #180 is resolved; rerun exact-head and live resource-exhaustion tests after rebase. Owner residual-risk acceptance and separate merge authorization remain pending.
+- The 44 branch deletion candidates were revalidated: all 44 refs still exist and none is the head of a current open PR. The connected GitHub toolset exposes branch listing and ref update but no branch/ref deletion action; therefore no deletion was executed. Do not treat candidate identification as deletion.
+- Total branch refs remain 191. The 44 deletion candidates and the closed-PR refs remain retained until a repository-authorized deletion mechanism is available and dependency checks are repeated.
+- Remaining open PRs (21): #195, #191, #189, #188, #187, #186, #185, #184, #183, #180, #173, #169, #168, #158, #157, #156, #155, #132, #130, #129, #128.
+- H100 remains ACTIVE; H101 remains LOCKED. Golden DWG fixtures remain immutable. Mainline P0 remains NOT FIXED until #180 integration and post-merge exact-SHA verification.

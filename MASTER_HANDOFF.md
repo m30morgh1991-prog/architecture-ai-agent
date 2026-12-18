@@ -1,4 +1,42 @@
-## Live handoff — 2026-11-21 (verified main and active security gate)
+## Live handoff — 2026-12-06 (verified live repository state)
+- Full read-only inventory of all 35 open PRs, dependency chains, stale bases, exact-head evidence and recommended execution order: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md`.
+
+### Latest scheduled health check — 2026-12-09
+- Scheduled Governance Health Check run `48232271976` completed/success on event SHA `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`.
+- Runtime smoke tests passed; the complete unittest suite passed (**510 tests**); Bug Hunt governance contract tests passed (**10 tests**).
+- This is read-only health evidence, not a replacement for exact-head PR checks, Golden DWG regression, Visual Runtime, or H100 acceptance. H101 remains LOCKED.
+- Additional exact-head CI status observed: PR #184, #183, #193, and #191 each have PR CI Gate, Runtime Tests, and Mandatory Bug Hunt completed/success. All remain open and require normal review/authorization; PR #183 is advisory-only, while PR #193 records requirements only (no runtime implementation).
+
+### Source of truth
+- Repository: `m30morgh1991-prog/architecture-ai-agent`
+- Current `main` HEAD: `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b` (PR #182 documentation-only merge).
+- Latest code-bearing `main`: `9cc514598e35b34d4760e27fe6320e21e985970b` (PR #179).
+- `PROJECT_STATE.md` and this handoff were inconsistent: the former pointed to PR #182 while this file still pointed to PR #181. This checkpoint corrects the durable record; the prior 2026-11-21 section is retained below as historical context.
+
+### P0 security — current state
+- Mainline remains insecure for deployment: the plaintext listener on `0.0.0.0:8000` remains in main. P0 is NOT FIXED until the corrective change is integrated and post-merge evidence is green.
+- PR #180 is open on exact head `109815f99005ba7024f0c80a5e48afae0499455a`, based on main `c58b2f0b948b386ebe8b1efcc6f36b61b649ce6b`. PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were observed completed/success on this exact head (2026-12-04).
+- An internal adversarial COMMENT review was recorded on PR #180 (review ID 6210396628). It is explicitly not independent human approval and not merge approval.
+- PR #188 is open on exact head `2081961799f907c19a81bf0ab8e629c810f81bdf`, stacked on PR #180. Its PR CI Gate, Runtime Tests, Mandatory Bug Hunt, CodeQL Python Analysis, Bandit and Dependency Audit, and AgentShield pilot were observed completed/success on this exact head (2026-12-04). The live test suite covers slow/stalled TLS clients, trickle deadlines, worker saturation/recovery, healthy-client responsiveness, trust/hostname validation, bearer authentication, plaintext rejection, and POST-before-body-read blocking.
+- PR #188 is 11 commits ahead / 4 behind current PR #180, with merge base `8148b7f93d1c2e66e760ee3ac0177b3eeda7be1d`. The runtime-security workflow content is identical across both branches; the local security review document differs. Reconcile #188 only after #180 is resolved, then rerun exact-head gates.
+- The owner-approved alternative evidence path applies only to PRs #180 and #188, and allows internal adversarial review without misrepresenting it as independent review. Explicit owner acceptance of final residual risks is still PENDING. Separate explicit authorization is required before merge. No self-approval, auto-merge, bypass, or ruleset change.
+
+### Residual risks / disabled capabilities
+- The bearer token is process-wide, not scoped to user/project/execution; token entropy, secret storage/rotation, certificate/key lifecycle and trust distribution require operational evidence.
+- Remote/LAN/public access, browser exposure, CAD/DWG writes, and POST /v1/execute remain DISABLED/BLOCKED. Windows/AutoCAD host and visual runtime remain NOT_RUN.
+- PR #189 and PRs #184–187 are outside the approved alternative review scope.
+- H100 ACTIVE; H101 LOCKED. Golden DWGs remain immutable. No architectural stage advancement follows from security/documentation work.
+
+### Required continuation
+1. Obtain the project owner's explicit acceptance or rejection of the documented local-only residual risks for #180/#188.
+2. Obtain separate merge authorization; integrate #180 only through active repository rules and verify post-merge main CI.
+3. Reconcile #188 onto the resulting main; rerun exact-head CI, security scans and live operational tests, then obtain separate owner acceptance/merge authorization.
+4. After P0 is resolved, resume H100 Golden Understanding (entity semantics, OCS/WCS and INSERT transforms, door/window evidence, units/scale, dimension-to-geometry association, Persian text/font provenance).
+5. Keep H101 locked until H100 acceptance evidence is complete. No runtime editing or CAD write authorization.
+
+---
+
+## Historical handoff — 2026-11-21 (superseded by the live handoff above)
 
 ### Source of truth
 - Repository: `m30morgh1991-prog/architecture-ai-agent`
@@ -327,3 +365,30 @@ PR #91 was merged at \`2dfcd893ed97028f69982477dc7d9d6741eff9ca\` after exact-he
 - Runner remains a deterministic policy contract, not an autonomous coding service. No provider/execution backend is configured or verified, and the first successful health-check run remains unobserved.
 - Next: verify a real scheduled/manual health-check run; configure an execution backend securely; then implement a bounded event-driven canary on an isolated branch. No automatic merge or H-stage advancement.
 - H100 active; H101 locked; Golden DWGs immutable.
+
+## Live handoff update — 2026-12-18 (repository cleanup)
+
+- Branch inventory remains 191 refs; open PRs reduced from 35 to 23.
+- Closed as superseded/historical/not planned: #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, #192. Each has a disposition comment. Their branch refs remain retained; no branch deletion or merge occurred.
+- Current open queue and dependency graph are recorded in `docs/audits/OPEN_PR_AUDIT_2026-12-09.md`, live refresh section dated 2026-12-18.
+- #180/#188 remain the primary security lane; explicit owner residual-risk acceptance and separate merge authorization are still required. Mainline P0 remains NOT FIXED until integration and post-merge verification.
+- #193/#195 share state-file changes and require one reconciled durable result. #129 is the preferred Golden evidence candidate; #127/#130/#132 remain dependent reconciliation work. #155–#158 remain optional sequential tooling.
+- No code, PlanModel, ConstraintMap, ApprovedChangePlan, Golden DWG, or H-stage changes were made by this cleanup. H100 active; H101 locked.
+
+
+## Product requirement handoff — PR #193 reconciled (2026-12-18)
+
+- The complete Architectural Client Brief & Requirements Analysis specification from PR #193 is now included at `docs/architecture/architectural-client-brief-requirements-analysis.md` in the consolidated PR #195 branch.
+- Preserve the four-stage workflow: Client Intake → Architectural Analysis → Designer Brief → Approved Architectural Design Brief. It is upstream of PlanModel / ConstraintMap and does not authorize edits or bypass ApprovedChangePlan, validation, or controlled editing.
+- Keep client questions plain-language and designer analysis professional/technical. Carry evidence provenance, stable requirement IDs, priority, certainty, dependencies, version history and approvals. Unknowns/conflicts remain fail-closed.
+- PR #193's state/handoff delta and PR #195's live cleanup checkpoint are now represented together; verify the new exact head with CI before recommending #193 be closed as superseded. No merge/close was performed.
+
+
+## Live handoff follow-up — 2026-12-18
+
+- 14 PRs are now closed unmerged; 21 remain open. No merge or branch deletion was performed.
+- #193 was consolidated into #195 with its full requirements specification and state/handoff notes; the consolidated exact-head CI passed before #193 was closed as superseded.
+- #127 was closed as superseded by #129 after confirming #129 preserves its geometry CSV evidence and adds stricter numeric checks and scale/unit/layer evidence. #129 → #130 → #132 remains the Golden dependency order; #130 needs rebase onto the current #129 head, then #132 must follow the new #130 head.
+- #180 is the first security candidate; #188 is its bounded-connection dependent mitigation and remains 11 ahead / 4 behind. Reconcile #188 after #180, then rerun all exact-head and live HTTPS resource-exhaustion checks. Explicit owner residual-risk acceptance and separate merge authorization remain required.
+- 44 branch refs were confirmed as deletion candidates with no current open PR head; all still exist. The available GitHub integration has no branch/ref deletion action, so deletion is blocked pending a suitable authorized mechanism. Branch count remains 191.
+- Keep H100 active, H101 locked, Golden DWGs immutable, and mainline P0 marked NOT FIXED until #180 is integrated and post-merge checks pass.
