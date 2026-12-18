@@ -362,3 +362,12 @@ Next: section marker/cut-plane/direction semantics, then scale/unit semantics.
 - Security and Golden evidence dependency chains remain open and must be reconciled in order. Mainline P0 security remains NOT FIXED; H100 remains ACTIVE and H101 LOCKED.
 - Full refreshed disposition and exact-head evidence: `docs/audits/OPEN_PR_AUDIT_2026-12-09.md` (live refresh section dated 2026-12-18).
 - This documentation refresh changes no runtime behavior and is not merge authorization.
+
+
+## Product requirement reconciliation — PR #193 absorbed into durable checkpoint (2026-12-18)
+
+- PR #193 adds the accepted Architectural Client Brief & Requirements Analysis requirement. Its complete specification is preserved at `docs/architecture/architectural-client-brief-requirements-analysis.md`.
+- The requirement workflow is Client Intake → Architectural Analysis → Designer Brief → Approved Architectural Design Brief, upstream of PlanModel and ConstraintMap.
+- Client-facing and designer-facing questions remain separate. Requirements retain IDs, provenance, certainty/status, dependencies, approvals and version history. Missing or contradictory evidence remains UNKNOWN / SOURCE_REQUIRED / NEEDS_REVIEW / BLOCKED; assumptions are not silently promoted.
+- This is a product requirement only. No runtime questionnaire, PlanModel/ConstraintMap schema change, BIM capability, regulatory automation, CAD editing, or render-generation implementation is claimed.
+- PR #193 and PR #195 both touched durable state files. Their changes are reconciled here without replacing the 2026-12-18 cleanup/security checkpoint or dropping the new requirements specification. PR #193 remains open pending verification of this consolidated checkpoint; no merge or close action is implied.
