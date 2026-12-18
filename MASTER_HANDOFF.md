@@ -365,3 +365,12 @@ PR #91 was merged at \`2dfcd893ed97028f69982477dc7d9d6741eff9ca\` after exact-he
 - Runner remains a deterministic policy contract, not an autonomous coding service. No provider/execution backend is configured or verified, and the first successful health-check run remains unobserved.
 - Next: verify a real scheduled/manual health-check run; configure an execution backend securely; then implement a bounded event-driven canary on an isolated branch. No automatic merge or H-stage advancement.
 - H100 active; H101 locked; Golden DWGs immutable.
+
+## Live handoff update — 2026-12-18 (repository cleanup)
+
+- Branch inventory remains 191 refs; open PRs reduced from 35 to 23.
+- Closed as superseded/historical/not planned: #119, #139, #149, #150, #151, #152, #154, #171, #172, #174, #190, #192. Each has a disposition comment. Their branch refs remain retained; no branch deletion or merge occurred.
+- Current open queue and dependency graph are recorded in `docs/audits/OPEN_PR_AUDIT_2026-12-09.md`, live refresh section dated 2026-12-18.
+- #180/#188 remain the primary security lane; explicit owner residual-risk acceptance and separate merge authorization are still required. Mainline P0 remains NOT FIXED until integration and post-merge verification.
+- #193/#195 share state-file changes and require one reconciled durable result. #129 is the preferred Golden evidence candidate; #127/#130/#132 remain dependent reconciliation work. #155–#158 remain optional sequential tooling.
+- No code, PlanModel, ConstraintMap, ApprovedChangePlan, Golden DWG, or H-stage changes were made by this cleanup. H100 active; H101 locked.
