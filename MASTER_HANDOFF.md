@@ -382,3 +382,13 @@ PR #91 was merged at \`2dfcd893ed97028f69982477dc7d9d6741eff9ca\` after exact-he
 - Preserve the four-stage workflow: Client Intake → Architectural Analysis → Designer Brief → Approved Architectural Design Brief. It is upstream of PlanModel / ConstraintMap and does not authorize edits or bypass ApprovedChangePlan, validation, or controlled editing.
 - Keep client questions plain-language and designer analysis professional/technical. Carry evidence provenance, stable requirement IDs, priority, certainty, dependencies, version history and approvals. Unknowns/conflicts remain fail-closed.
 - PR #193's state/handoff delta and PR #195's live cleanup checkpoint are now represented together; verify the new exact head with CI before recommending #193 be closed as superseded. No merge/close was performed.
+
+
+## Live handoff follow-up — 2026-12-18
+
+- 14 PRs are now closed unmerged; 21 remain open. No merge or branch deletion was performed.
+- #193 was consolidated into #195 with its full requirements specification and state/handoff notes; the consolidated exact-head CI passed before #193 was closed as superseded.
+- #127 was closed as superseded by #129 after confirming #129 preserves its geometry CSV evidence and adds stricter numeric checks and scale/unit/layer evidence. #129 → #130 → #132 remains the Golden dependency order; #130 needs rebase onto the current #129 head, then #132 must follow the new #130 head.
+- #180 is the first security candidate; #188 is its bounded-connection dependent mitigation and remains 11 ahead / 4 behind. Reconcile #188 after #180, then rerun all exact-head and live HTTPS resource-exhaustion checks. Explicit owner residual-risk acceptance and separate merge authorization remain required.
+- 44 branch refs were confirmed as deletion candidates with no current open PR head; all still exist. The available GitHub integration has no branch/ref deletion action, so deletion is blocked pending a suitable authorized mechanism. Branch count remains 191.
+- Keep H100 active, H101 locked, Golden DWGs immutable, and mainline P0 marked NOT FIXED until #180 is integrated and post-merge checks pass.
