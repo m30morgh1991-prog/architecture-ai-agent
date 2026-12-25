@@ -1,0 +1,211 @@
+name: Controlled branch cleanup (44 approved candidates)
+
+on:
+  push:
+    branches:
+      - ops/branch-cleanup-execution
+    paths:
+      - .github/workflows/branch-cleanup-execution.yml
+      - validation/branch-cleanup-v2/manifest.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: architecture-ai-agent-branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout approved manifest
+        uses: actions/checkout@v4
+        with:
+          ref: ops/branch-cleanup-execution
+          persist-credentials: false
+
+      - name: Validate and conditionally delete approved branches
+        env:
+          GH_CLEANUP_TOKEN: ${{ secrets.BRANCH_CLEANUP_TOKEN }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import fnmatch, json, os, sys, time
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          repo = os.environ["GH_REPOSITORY"]
+          token = os.environ.get("GH_CLEANUP_TOKEN", "")
+          if not token:
+              print("BLOCKED: repository secret BRANCH_CLEANUP_TOKEN is not configured.")
+              sys.exit(2)
+
+          api = "https://api.github.com"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + token,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "User-Agent": "architecture-ai-agent-controlled-cleanup"
+          }
+
+          def request(path, method="GET"):
+              req = Request(api + path, headers=headers, method=method)
+              try:
+                  with urlopen(req, timeout=25) as response:
+                      raw = response.read()
+                      return response.status, json.loads(raw) if raw else None
+              except HTTPError as e:
+                  body = e.read().decode("utf-8", "replace")
+                  if method == "GET" and e.code == 404:
+                      return 404, None
+                  raise RuntimeError(f"GitHub API {method} {path}: HTTP {e.code}: {body[:500]}")
+              except (URLError, TimeoutError) as e:
+                  raise RuntimeError(f"GitHub API network error for {path}: {e}")
+
+          with open("validation/branch-cleanup-v2/manifest.json", encoding="utf-8") as f:
+              manifest = json.load(f)
+          if manifest.get("repository") != repo or manifest.get("candidate_count") != 44:
+              raise SystemExit("BLOCKED: manifest repository or candidate count mismatch.")
+          candidates = manifest.get("candidates", [])
+          if len(candidates) != 44 or len({x["branch"] for x in candidates}) != 44:
+              raise SystemExit("BLOCKED: candidate manifest is incomplete or contains duplicates.")
+          protected_names = set(manifest.get("protected_from_deletion", []))
+          if {"main", "backup/2026-11-23-c58b2f0"} - protected_names:
+              raise SystemExit("BLOCKED: required protected names missing from manifest.")
+
+          def pages(path):
+              out, page = [], 1
+              while True:
+                  status, data = request(path + ("&" if "?" in path else "?") +
+                                         f"per_page=100&page={page}")
+                  if status != 200 or not isinstance(data, list):
+                      raise RuntimeError(f"Unexpected paginated response for {path}")
+                  out.extend(data)
+                  if len(data) < 100:
+                      return out
+                  page += 1
+                  if page > 20:
+                      raise RuntimeError("Pagination safety limit exceeded.")
+
+          def ruleset_matches(rs, branch, default_branch):
+              if rs.get("target") != "branch" or rs.get("enforcement") != "active":
+                  return False
+              cond = rs.get("conditions") or {}
+              refs = cond.get("ref_name") or {}
+              includes = refs.get("include") or []
+              excludes = refs.get("exclude") or []
+              def matches(pattern):
+                  if pattern == "~DEFAULT_BRANCH":
+                      return branch == default_branch
+                  if pattern == "~ALL":
+                      return True
+                  return fnmatch.fnmatchcase(branch, pattern)
+              return (not includes or any(matches(p) for p in includes)) and not any(matches(p) for p in excludes)
+
+          default_status, default_data = request(f"/repos/{repo}")
+          if default_status != 200:
+              raise RuntimeError("Cannot verify repository/default branch.")
+          default_branch = default_data["default_branch"]
+          if default_branch != "main":
+              raise RuntimeError(f"BLOCKED: default branch changed to {default_branch!r}.")
+          main_status, main_data = request(f"/repos/{repo}/git/ref/heads/main")
+          if main_status != 200:
+              raise RuntimeError("Cannot read main ref.")
+          main_sha = main_data["object"]["sha"]
+          rulesets = pages(f"/repos/{repo}/rulesets")
+          open_prs = pages(f"/repos/{repo}/pulls?state=open")
+
+          results = []
+          deleted = 0
+          for item in candidates:
+              branch, expected = item["branch"], item["expected_sha"]
+              row = {"branch": branch, "expected_sha": expected}
+              try:
+                  if branch in protected_names or branch == default_branch:
+                      raise RuntimeError("Explicitly protected branch.")
+                  ref_status, ref_data = request(f"/repos/{repo}/git/ref/heads/{quote(branch, safe='')}")
+                  if ref_status != 200:
+                      raise RuntimeError("Branch ref missing or unreadable.")
+                  live_sha = ref_data["object"]["sha"]
+                  if live_sha != expected:
+                      raise RuntimeError(f"SHA changed: expected {expected}, found {live_sha}.")
+                  if any(p.get("head", {}).get("ref") == branch or
+                         p.get("base", {}).get("ref") == branch for p in open_prs):
+                      raise RuntimeError("Branch is head/base of an open PR.")
+                  protection_status, _ = request(f"/repos/{repo}/branches/{quote(branch, safe='')}/protection")
+                  if protection_status == 200:
+                      raise RuntimeError("Branch protection is active.")
+                  if protection_status != 404:
+                      raise RuntimeError("Cannot establish branch protection state.")
+                  for rs in rulesets:
+                      if ruleset_matches(rs, branch, default_branch):
+                          rid = rs["id"]
+                          rs_status, detail = request(f"/repos/{repo}/rulesets/{rid}")
+                          if rs_status != 200:
+                              raise RuntimeError(f"Cannot inspect matching ruleset {rid}.")
+                          if any(rule.get("type") == "deletion" for rule in detail.get("rules", [])):
+                              raise RuntimeError(f"Active deletion ruleset applies: {rid}.")
+                  compare_status, comparison = request(f"/repos/{repo}/compare/main...{quote(branch, safe='')}")
+                  if compare_status != 200 or comparison.get("ahead_by") != 0:
+                      raise RuntimeError("Cannot prove branch has zero commits ahead of main.")
+                  if comparison.get("base_commit", {}).get("sha") != main_sha:
+                      raise RuntimeError("main changed during comparison; retry required.")
+                  # Final immediate ref/PR/protection/ruleset checks immediately before DELETE.
+                  final_status, final_ref = request(f"/repos/{repo}/git/ref/heads/{quote(branch, safe='')}")
+                  if final_status != 200 or final_ref["object"]["sha"] != expected:
+                      raise RuntimeError("Final SHA check failed.")
+                  fresh_prs = pages(f"/repos/{repo}/pulls?state=open")
+                  if any(p.get("head", {}).get("ref") == branch or
+                         p.get("base", {}).get("ref") == branch for p in fresh_prs):
+                      raise RuntimeError("Open PR appeared during preflight.")
+                  fresh_rulesets = pages(f"/repos/{repo}/rulesets")
+                  for rs in fresh_rulesets:
+                      if ruleset_matches(rs, branch, default_branch):
+                          _, detail = request(f"/repos/{repo}/rulesets/{rs['id']}")
+                          if any(rule.get("type") == "deletion" for rule in detail.get("rules", [])):
+                              raise RuntimeError(f"Deletion ruleset now applies: {rs['id']}.")
+                  final_protection, _ = request(f"/repos/{repo}/branches/{quote(branch, safe='')}/protection")
+                  if final_protection != 404:
+                      raise RuntimeError("Final protection check is not explicitly unprotected.")
+                  del_status, _ = request(f"/repos/{repo}/git/refs/heads/{quote(branch, safe='')}", "DELETE")
+                  if del_status != 204:
+                      raise RuntimeError(f"Unexpected DELETE response: {del_status}.")
+                  row["result"] = "DELETED"
+                  deleted += 1
+                  print(f"DELETED {branch}")
+              except Exception as e:
+                  row["result"] = "SKIPPED_BLOCKED"
+                  row["reason"] = str(e)
+                  print(f"SKIPPED {branch}: {e}")
+              results.append(row)
+              time.sleep(0.15)
+
+          summary = {
+              "repository": repo,
+              "manifest_verified_at": manifest.get("verified_at_utc"),
+              "main_sha_at_start": main_sha,
+              "candidate_count": len(candidates),
+              "deleted": deleted,
+              "skipped_blocked": len(results) - deleted,
+              "results": results
+          }
+          os.makedirs("cleanup-output", exist_ok=True)
+          with open("cleanup-output/cleanup-results.json", "w", encoding="utf-8") as f:
+              json.dump(summary, f, indent=2)
+          print(json.dumps({k:v for k,v in summary.items() if k != "results"}, indent=2))
+          if deleted != 44:
+              print("NOTICE: Not all 44 candidates were deleted; review the per-branch report.")
+          PY
+
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controlled-branch-cleanup-report
+          path: cleanup-output/cleanup-results.json
+          if-no-files-found: warn
