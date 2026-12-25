@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: branch-cleanup-v2-sandbox
@@ -45,3 +46,48 @@ jobs:
       - name: Run branch cleanup simulation suite
         working-directory: validation/branch-cleanup-v2
         run: python -m unittest -v test_cleanup
+
+  real-read-only-dry-run:
+    name: Real GitHub API Dry Run (read-only)
+    needs: simulated-safety-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated sandbox branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run real GitHub API Dry Run
+        working-directory: validation/branch-cleanup-v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python cleanup_branches.py --manifest manifest.json --out cleanup-results.json
+          python - <<'PY'
+          import json
+          with open("cleanup-results.json", encoding="utf-8") as f:
+              r = json.load(f)
+          print("run_status:", r["run_status"])
+          print("candidates_total:", r["candidates_total"])
+          print("eligible:", len(r["eligible"]))
+          print("rejected:", len(r["rejected"]))
+          print("errors:", len(r["errors"]))
+          print("not_evaluated:", len(r["not_evaluated"]))
+          if r["run_status"] != "COMPLETED":
+              raise SystemExit("Dry Run incomplete or contains API errors; do not proceed.")
+          PY
+
+      - name: Preserve real Dry Run report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-cleanup-v2-real-dry-run
+          path: validation/branch-cleanup-v2/cleanup-results.json
+          if-no-files-found: warn
+          retention-days: 7
