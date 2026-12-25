@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Conservative GitHub branch cleanup helper (v2).
-Default: DRY RUN (GET requests only). Deletes only refs listed in manifest.json,
-and only with --execute --confirm-repo. Python 3.9+, standard library only.
+"""Conservative GitHub branch cleanup helper (v2 sandbox copy).
+Default: DRY RUN (GET requests only). Live GitHub deletion is deliberately disabled.
+Python 3.9+, standard library only.
 """
 import argparse, http.client, json, os, sys, time
 from datetime import datetime, timezone
@@ -157,6 +157,10 @@ def delete_one(gh, name):
 
 def run(manifest="manifest.json", out="cleanup-results.json", execute=False,
         confirm_repo="", token="", api=API, log=print):
+    # The REST delete-ref endpoint has no compare-and-delete/expected-SHA precondition.
+    # A final PR/ruleset check still has a race window, so live deletion is disabled here.
+    if execute and api == API:
+        sys.exit("STOP: live GitHub deletion is disabled; use a read-only Dry Run.")
     m = load_manifest(manifest)
     if not token:
         sys.exit("STOP: set GITHUB_TOKEN (or GH_TOKEN). Never paste a token into chat.")
@@ -209,6 +213,15 @@ def run(manifest="manifest.json", out="cleanup-results.json", execute=False,
                 if reason:
                     note("rejected", name, expected, reason, ev)
                 else:
+                    if execute:
+                        # Reconfirm the recovery point immediately before every simulated delete.
+                        backup = gh.branch(NEVER_DELETE[1])
+                        if backup is None:
+                            note("rejected", name, expected,
+                                 "backup branch missing immediately before deletion", ev)
+                            save(report, out)
+                            stop("backup branch disappeared; remaining branches left untouched")
+                            break
                     note("eligible", name, expected, "all checks passed", ev)
                     if execute:
                         outcome, detail = delete_one(gh, name)
@@ -240,8 +253,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default="manifest.json")
     ap.add_argument("--out", default="cleanup-results.json")
-    ap.add_argument("--execute", action="store_true", help="Actually delete eligible refs")
-    ap.add_argument("--confirm-repo", default="", help="Must equal owner/repo to execute")
+    ap.add_argument("--execute", action="store_true", help="Simulated only; live GitHub deletion is disabled")
+    ap.add_argument("--confirm-repo", default="", help="Must equal owner/repo to execute simulated deletion")
     a = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
