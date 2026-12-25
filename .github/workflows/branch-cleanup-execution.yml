@@ -1,13 +1,12 @@
 name: Controlled branch cleanup (44 approved candidates)
 
 on:
-  push:
-    branches:
-      - ops/branch-cleanup-execution
-    paths:
-      - .github/workflows/branch-cleanup-execution.yml
-      - validation/branch-cleanup-v2/manifest.json
   workflow_dispatch:
+    inputs:
+      confirmation:
+        description: "Type DELETE-44-APPROVED-BRANCHES to authorize this one-time run"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -32,6 +31,7 @@ jobs:
         env:
           GH_CLEANUP_TOKEN: ${{ secrets.BRANCH_CLEANUP_TOKEN }}
           GH_REPOSITORY: ${{ github.repository }}
+          GH_CONFIRMATION: ${{ inputs.confirmation }}
         run: |
           python - <<'PY'
           import fnmatch, json, os, sys, time
@@ -40,6 +40,8 @@ jobs:
           from urllib.request import Request, urlopen
 
           repo = os.environ["GH_REPOSITORY"]
+          if os.environ.get("GH_CONFIRMATION") != "DELETE-44-APPROVED-BRANCHES":
+              raise SystemExit("BLOCKED: manual confirmation string is missing or incorrect.")
           token = os.environ.get("GH_CLEANUP_TOKEN", "")
           if not token:
               print("BLOCKED: repository secret BRANCH_CLEANUP_TOKEN is not configured.")
@@ -172,6 +174,9 @@ jobs:
                   final_protection, _ = request(f"/repos/{repo}/branches/{quote(branch, safe='')}/protection")
                   if final_protection != 404:
                       raise RuntimeError("Final protection check is not explicitly unprotected.")
+                  current_main_status, current_main = request(f"/repos/{repo}/git/ref/heads/main")
+                  if current_main_status != 200 or current_main["object"]["sha"] != main_sha:
+                      raise RuntimeError("main changed during cleanup; stopping this branch.")
                   del_status, _ = request(f"/repos/{repo}/git/refs/heads/{quote(branch, safe='')}", "DELETE")
                   if del_status != 204:
                       raise RuntimeError(f"Unexpected DELETE response: {del_status}.")
