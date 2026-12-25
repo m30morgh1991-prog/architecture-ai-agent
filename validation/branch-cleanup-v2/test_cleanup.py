@@ -218,6 +218,32 @@ class T(unittest.TestCase):
         r = self.go(True)
         self.assertEqual((r["run_status"], self.f.deletes()), ("BLOCKED", []))
 
+    def test_backup_disappears_before_later_delete_stops(self):
+        def hook(m, p, n):
+            if m == "GET" and p == "/branches/" + BACKUP and n == 3:
+                self.f.b.pop(BACKUP, None)
+        self.f.hook = hook
+        r = self.go(True)
+        self.assertEqual(r["run_status"], "BLOCKED")
+        self.assertEqual(len(r["deleted"]), 1)
+        self.assertIn(FIRST, r["deleted"][0]["branch"])
+        self.assertIn(SECOND, self.f.b)
+
+    def test_live_execute_is_disabled(self):
+        with self.assertRaises(SystemExit):
+            cb.run(MANIFEST, self.out, execute=True, confirm_repo=cb.REPO,
+                   token="dummy", api=cb.API, log=lambda *_: None)
+        self.assertEqual(self.f.log, [])
+
+    def test_last_moment_pr_race_is_demonstrated_and_documented(self):
+        def hook(m, p, n):
+            if m == "DELETE" and p == "/git/refs/heads/" + FIRST:
+                self.f.pulls.append(pr(999, head=FIRST))
+        self.f.hook = hook
+        r = self.go(True)
+        self.assertIn("/git/refs/heads/" + FIRST, self.f.deletes())
+        self.assertIn(FIRST, [x["branch"] for x in r["deleted"]])
+
     def test_bad_confirm_and_no_token(self):
         for kw in ({"execute": True, "confirm_repo": "wrong", "token": "t"}, {"token": ""}):
             with self.assertRaises(SystemExit):
