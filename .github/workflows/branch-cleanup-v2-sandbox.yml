@@ -1,0 +1,45 @@
+name: Branch Cleanup v2 Sandbox
+
+on:
+  push:
+    branches:
+      - ops/branch-cleanup-v2-sandbox
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-cleanup-v2-sandbox
+  cancel-in-progress: false
+
+jobs:
+  simulated-safety-tests:
+    name: Simulated safety regression tests (no GitHub token)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated sandbox branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify test fixture is read-only and local
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("validation/branch-cleanup-v2/test_cleanup.py")
+          source = p.read_text(encoding="utf-8")
+          assert "127.0.0.1" in source
+          assert "SECRET-TOKEN" in source
+          print("Fixture is local simulation only.")
+          PY
+
+      - name: Run branch cleanup simulation suite
+        working-directory: validation/branch-cleanup-v2
+        run: python -m unittest -v test_cleanup
