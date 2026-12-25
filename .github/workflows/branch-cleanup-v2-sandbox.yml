@@ -29,15 +29,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify test fixture is read-only and local
+      - name: Verify test fixture is local and live deletion is disabled
         run: |
           python - <<'PY'
           from pathlib import Path
-          p = Path("validation/branch-cleanup-v2/test_cleanup.py")
-          source = p.read_text(encoding="utf-8")
-          assert "127.0.0.1" in source
-          assert "SECRET-TOKEN" in source
-          print("Fixture is local simulation only.")
+          root = Path("validation/branch-cleanup-v2")
+          tests = (root / "test_cleanup.py").read_text(encoding="utf-8")
+          script = (root / "cleanup_branches.py").read_text(encoding="utf-8")
+          assert "127.0.0.1" in tests
+          assert "SECRET-TOKEN" in tests
+          assert "live GitHub deletion is disabled" in script
+          print("Local simulation fixture confirmed; live GitHub deletion guard found.")
           PY
 
       - name: Run branch cleanup simulation suite
