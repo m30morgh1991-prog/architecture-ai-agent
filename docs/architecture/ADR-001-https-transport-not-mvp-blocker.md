@@ -1,6 +1,6 @@
 # ADR-001: Treat HTTPS as a transport and deployment concern, not an MVP development blocker
 
-- **Status:** Proposed
+- **Status:** Accepted (project-owner direction; repository PR review and CI remain required)
 - **Date:** 2026-12-31
 - **Scope:** Architecture AI Agent MVP development and service-boundary design
 - **Decision owner:** Project owner
