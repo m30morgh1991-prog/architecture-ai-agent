@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=ROOT/"test-assets/golden-understanding/golden_manifest.json"
 
 class TestGoldenDwgSemanticExtraction(unittest.TestCase):
-    def test_level_parser_uses_elevation_not_floor_index(self):
+    def test_level_parser_prefers_elevation_value_not_floor_index(self):
         cases = [
             ("LEVEL 2 FFL +3.20 m", "m", 3.20),
             ("طبقه دوم تراز +3.20", "m", 3.20),
@@ -35,7 +35,14 @@ class TestGoldenDwgSemanticExtraction(unittest.TestCase):
         self.assertIsNotNone(evidence)
         self.assertEqual(evidence["status"], "UNKNOWN")
         self.assertEqual(evidence["unit"], "")
-        self.assertAlmostEqual(evidence["elevation"], 3.20)
+        self.assertIsNone(evidence["elevation"])
+
+    def test_multiple_elevation_values_fail_closed(self):
+        evidence = _level_candidate("FFL +3.20 m / RL +4.10 m", 19, "fixture-sha", "m")
+        self.assertIsNotNone(evidence)
+        self.assertEqual(evidence["status"], "UNKNOWN")
+        self.assertIsNone(evidence["elevation"])
+        self.assertEqual(evidence["reason"], "AMBIGUOUS_ELEVATION_VALUES")
 
     def test_multiple_elevation_values_fail_closed(self):
         evidence = _level_candidate("FFL +3.20 m / RL +4.10 m", 19, "fixture-sha", "m")
@@ -58,6 +65,15 @@ class TestGoldenDwgSemanticExtraction(unittest.TestCase):
             self.assertTrue(evidence["authority"]["read_only"])
             self.assertFalse(evidence["authority"]["semantic_authority"])
             self.assertTrue(evidence["entity_counts"],case["case_id"])
+            self.assertTrue(evidence["layer_table"],case["case_id"])
+            self.assertTrue(evidence["layer_counts"],case["case_id"])
+            self.assertEqual(evidence["layer_table_status"],"SUPPORTED",case["case_id"])
+            self.assertEqual(evidence["semantic_candidates"]["WALLS"]["status"],"SUPPORTED",case["case_id"])
+            self.assertEqual(evidence["semantic_candidates"]["COLUMNS"]["status"],"SUPPORTED",case["case_id"])
+            self.assertEqual(evidence["semantic_candidates"]["DOORS"]["status"],"UNKNOWN",case["case_id"])
+            self.assertEqual(evidence["semantic_candidates"]["WINDOWS"]["status"],"UNKNOWN",case["case_id"])
+            self.assertEqual(evidence["scale_unit_evidence"]["status"],"NEEDS_REVIEW",case["case_id"])
+            self.assertFalse(evidence["scale_unit_evidence"]["scale_known"],case["case_id"])
             self.assertIn("text",evidence)
             self.assertIn("dimensions",evidence)
 
